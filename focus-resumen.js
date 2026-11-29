@@ -4,6 +4,7 @@
 const API="/api/estudio-opinion?summary=1", SHARE=location.origin+"/?resumen=focus-group";
 const OLD_SLOT="2026-11-28@14:00",REPLACEMENT_SLOT="2026-11-29@11:00";
 const OPTIONS=[["2026-11-28@09:00","Sáb 28 · 9:00"],["2026-11-29@09:00","Dom 29 · 9:00"],["2026-11-29@11:00","Dom 29 · 11:00"],["2026-11-29@14:00","Dom 29 · 14:00"]];
+const ATTENDANCE=["Pendiente","Se presentó","No se presentó"];
 const STATUSES=["Preinscrito","Contactado a confirmar","Confirmado","No asistirá"];
 const CALENDAR_ICON='<svg class="fq-calendar-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2v4M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/></svg>';
 const E=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -13,13 +14,13 @@ const level=n=>n>=15?"strong-red":n>=13?"red":n>=12?"orange":n>=8?"yellow":n>=3?
 let node=null,info=null,waiting=false;
 const filters={campaign:"ESTUDIO_OPINION_2026",date:"",day:"",hour:"",status:"",q:""};
 const EXTRA_STATUS="No elegible";
-const FIXED_COLUMNS=new Set(["participant","age","stratumBill","actions","observations","coordinates","eligibilityReason"]);
-const DEFAULT_COLUMNS=["participant","phone","barrio","age","stratum","stratumBill","operator","availability","assigned","status","actions","observations","coordinates","eligibilityReason"];
+const FIXED_COLUMNS=new Set(["participant","age","stratumBill","attendance","actions","observations","coordinates","eligibilityReason"]);
+const DEFAULT_COLUMNS=["participant","phone","barrio","age","stratum","stratumBill","operator","availability","assigned","status","attendance","actions","observations","coordinates","eligibilityReason"];
 const COLUMNS=[
  ["participant","Participante"],["phone","Celular"],["barrio","Barrio"],["age","Edad"],
  ["stratum","Estrato vivienda"],["stratumBill","Estrato factura"],
  ["operator","Operadores"],["availability","Disponibilidad"],["assigned","Sesión asignada"],
- ["status","Estado"],["actions","Acciones"],["observations","Observaciones"],["coordinates","Coordenadas"],
+ ["status","Estado"],["attendance","Asistencia"],["actions","Acciones"],["observations","Observaciones"],["coordinates","Coordenadas"],
  ["cedula","Cédula"],["email","Correo"],["address","Dirección"],
  ["decision","Decisión del hogar"],["telecomFamily","Vínculo laboral telecom"],["eligibilityReason","Motivo no elegible"],["internet","Internet fijo"],["otherOperator","Otro operador"],
  ["income","Tipo de ingresos"],["source","Cómo se enteró"],["geoStatus","Estado GPS"],
@@ -54,6 +55,7 @@ const styles=[
 , "#fq-root .fq-table th.fq-col-status,#fq-root .fq-table td.fq-col-status{width:210px!important;min-width:210px!important;max-width:230px!important}#fq-root .fq-table select.fq-status{width:100%!important;min-width:190px!important;max-width:none!important;text-overflow:clip!important}"
 , "#fq-root .fq-table th button.fq-filter-toggle{appearance:none!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 24px!important;width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;max-height:24px!important;padding:0!important;margin:0!important;border:0!important;border-radius:4px!important;background:transparent!important;box-shadow:none!important;font:700 14px/1 Arial,sans-serif!important}#fq-root .fq-table th button.fq-filter-toggle:hover{background:#303030!important}#fq-root .fq-table th button.fq-filter-toggle:focus-visible{outline:2px solid #43FFA5!important}#fq-root .fq-table th .fq-sort-btn{flex:1 1 auto!important;width:auto!important;min-width:0!important}#fq-root #fq-value-filter{font:500 12px/1.35 Montserrat,Arial,sans-serif!important;max-height:calc(100vh - 16px);overflow:auto}#fq-root #fq-value-filter>strong{display:block;font-size:12px;margin:0!important}#fq-root #fq-value-filter input[type=search]{box-sizing:border-box!important;height:30px!important;min-height:30px!important;margin:6px 0!important;padding:4px 8px!important;font-size:12px!important;border-radius:6px!important}#fq-root #fq-value-filter label{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;min-height:24px!important;height:auto!important;padding:3px 2px!important;margin:0!important;font:500 12px/1.3 Montserrat,Arial,sans-serif!important;text-align:left!important;cursor:pointer}#fq-root #fq-value-filter input[type=checkbox]{appearance:auto!important;display:inline-block!important;position:static!important;flex:0 0 14px!important;width:14px!important;height:14px!important;min-height:0!important;min-width:0!important;padding:0!important;margin:0!important;accent-color:#43FFA5!important}#fq-root #fq-value-filter [data-options]{display:block!important;max-height:220px!important;overflow-y:auto!important;margin:0!important;padding:0!important}#fq-root #fq-value-filter .fq-btn{min-height:28px!important;padding:4px 10px!important;font-size:11px!important}"
 , "#fq-root .fq-slot button.fq-metric-link{appearance:none!important;display:inline!important;background:transparent!important;border:0!important;border-radius:3px!important;box-shadow:none!important;color:inherit!important;font:inherit!important;min-height:0!important;height:auto!important;padding:0!important;margin:0!important;text-align:left;cursor:pointer;text-decoration:none}#fq-root .fq-slot button.fq-slot-title{font-family:Montserrat,system-ui,Arial,sans-serif!important;font-size:clamp(15px,1.22vw,18px)!important;font-weight:780!important;color:#fff!important}#fq-root .fq-slot button.fq-metric-link:hover{color:#43FFA5!important;text-decoration:underline}#fq-root .fq-slot button.fq-metric-link:focus-visible{outline:2px solid #43FFA5!important;outline-offset:3px}"
+, "#fq-root .fq-table th.fq-col-attendance,#fq-root .fq-table td.fq-col-attendance{min-width:165px;width:165px}#fq-root .fq-table select.fq-attendance{width:150px!important;min-width:150px!important;height:28px!important;min-height:28px!important;padding:3px 8px!important;font-size:11px!important}#fq-root .fq-table select.fq-attendance[data-value=\"Se presentó\"]{border-color:#43FFA5!important;color:#43FFA5!important}#fq-root .fq-table select.fq-attendance[data-value=\"No se presentó\"]{border-color:#ff8080!important;color:#ff8080!important}"
 ].join("\n");
 function setup(){
  if(node)return;
@@ -119,7 +121,7 @@ function setup(){
   const view=e.target.closest("[data-view]");if(view){columnFilters.clear();const key=view.dataset.view;filters.date=key.slice(0,10);filters.day="";filters.hour=key.slice(-5);node.querySelector("#fq-date").value=filters.date;node.querySelector("#fq-day").value="";node.querySelector("#fq-hour").value=filters.hour;render();return;}
   const toggle=e.target.closest("[data-toggle]");if(toggle&&info?.canEdit){if(!confirm((toggle.dataset.open==="true"?"Cerrar":"Reabrir")+" sesión "+label(toggle.dataset.toggle)+"?"))return;await save({action:"setSlot",slot:toggle.dataset.toggle,open:toggle.dataset.open!=="true"});}
  };
- node.querySelector("#fq-rows").addEventListener("change",e=>{if(e.target.matches(".fq-status"))e.target.dataset.currentStatus=e.target.value;});
+ node.querySelector("#fq-rows").addEventListener("change",async e=>{const el=e.target.closest("[data-attendance]");if(el){const previous=el.dataset.value;el.disabled=true;try{await request({action:"setAttendance",id:el.dataset.attendance,attendance:el.value});const row=info.rows.find(r=>r.id===el.dataset.attendance);if(row)row.attendance=el.value;el.dataset.value=el.value;message("Asistencia guardada.");renderTable();}catch(err){el.value=previous;message(err.message,true);}finally{el.disabled=false;}return;}if(e.target.matches(".fq-status"))e.target.dataset.currentStatus=e.target.value;});
  node.querySelector("#fq-rows").onclick=async e=>{
   const noteBtn=e.target.closest("[data-note]");if(noteBtn){openNotes(noteBtn.dataset.note);return;}
   const saveBtn=e.target.closest("[data-save]");if(!saveBtn)return;
@@ -290,6 +292,7 @@ function dataCell(r,key){
    }).join("");
   return '<select class="fq-assign" '+(info.canEdit?"":"disabled")+'>'+options+'</select>';
  }
+ case "attendance":return '<select class="fq-attendance" aria-label="Asistencia" data-attendance="'+E(r.id)+'" data-value="'+E(r.attendance||"Pendiente")+'" '+(info.canEdit?"":"disabled")+">'+ATTENDANCE.map(a=>'<option '+((r.attendance||"Pendiente")===a?"selected":"")+">'+E(a)+"</option>").join("")+"</select>";
  case "status":{
   return '<select class="fq-status" data-current-status="'+E(r.status)+'" '+(info.canEdit?"":"disabled")+'>'+STATUSES.map(x=>'<option '+(r.status===x?"selected":"")+'>'+E(x)+'</option>').join("")+'</select>';
  }
@@ -329,6 +332,7 @@ function tableSortValue(r,key){
  case "operator":return (r.operator||"")+(r.otherOperator?" · "+r.otherOperator:"");
  case "availability":return Array.isArray(r.availability)?[...r.availability].sort()[0]||"":"";
  case "assigned":return r.assigned||"";
+ case "attendance":return r.attendance||"Pendiente";
  case "status":return r.status;
  case "actions":return "Guardar";
  case "observations":return Array.isArray(r.notes)?r.notes.length:0;
@@ -418,7 +422,7 @@ function showSuggestions(){
  const button=panel.querySelector("#fq-apply");if(button)button.onclick=async()=>{if(!confirm("¿Aplicar "+proposals.length+" asignaciones propuestas?"))return;panel.hidden=true;await save({action:"applySuggestions",assignments:proposals.map(p=>({id:p.id,assigned:p.assigned}))});};
 }
 function exportCsv(){
- const rows=tableFilteredRows(),arr=[["ID","Nombre","Apellido","Celular","Barrio","Disponibilidad","Sesión asignada","Estado"],...rows.map(r=>[r.id,r.first,r.last,r.phone,r.barrio,r.availability.map(label).join("; "),label(r.assigned),r.status])];
+ const rows=tableFilteredRows(),arr=[["ID","Nombre","Apellido","Celular","Barrio","Disponibilidad","Sesión asignada","Estado","Asistencia"],...rows.map(r=>[r.id,r.first,r.last,r.phone,r.barrio,r.availability.map(label).join("; "),label(r.assigned),r.status,r.attendance||"Pendiente"])];
  const csv="\ufeff"+arr.map(a=>a.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\r\n");
  const link=document.createElement("a"),file=globalThis.URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));link.href=file;link.download="focus-group-estratos-2-y-3.csv";link.click();setTimeout(()=>globalThis.URL.revokeObjectURL(file),800);
 }
