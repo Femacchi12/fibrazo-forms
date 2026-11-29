@@ -11,6 +11,7 @@ const SLOTS=[
  {id:"2026-11-29@11:00",day:"Domingo 29",date:"2026-11-29",time:"11:00"},
  {id:"2026-11-29@14:00",day:"Domingo 29",date:"2026-11-29",time:"14:00"}
 ];
+const ATTENDANCE=["Pendiente","Se presentó","No se presentó"];
 const STATUSES=["Preinscrito","Contactado a confirmar","Confirmado","No asistirá"];
 const x=v=>String(v??"").trim();
 const safe=v=>x(v).slice(0,120).replace(/^[=+@\-\t\r]/,"'");
@@ -24,13 +25,14 @@ async function ensure(){
  const responses=tabs.find(t=>t.properties.title===TAB);
  if(!responses)throw Error("RESPONSES_TAB_NOT_FOUND");
  const columns=responses.properties.gridProperties.columnCount||26;
- if(columns<35)changes.push({appendDimension:{sheetId:responses.properties.sheetId,dimension:"COLUMNS",length:35-columns}});
+ if(columns<38)changes.push({appendDimension:{sheetId:responses.properties.sheetId,dimension:"COLUMNS",length:38-columns}});
  if(changes.length)await s.spreadsheets.batchUpdate({spreadsheetId:SHEET_ID,requestBody:{requests:changes}});
- const [cfg,headers,noteHeaders,telecomHeader]=await Promise.all([
+ const [cfg,headers,noteHeaders,telecomHeader,attendanceHeaders]=await Promise.all([
  s.spreadsheets.values.get({spreadsheetId:SHEET_ID,range:"'"+CFG+"'!A1:E5"}),
  s.spreadsheets.values.get({spreadsheetId:SHEET_ID,range:"'"+TAB+"'!AC1:AH1"}),
   s.spreadsheets.values.get({spreadsheetId:SHEET_ID,range:"'"+NOTES_TAB+"'!A1:D1"}),
-  s.spreadsheets.values.get({spreadsheetId:SHEET_ID,range:"'"+TAB+"'!AI1"})
+  s.spreadsheets.values.get({spreadsheetId:SHEET_ID,range:"'"+TAB+"'!AI1"}),
+ s.spreadsheets.values.get({spreadsheetId:SHEET_ID,range:"'"+TAB+"'!AJ1:AL1"})
  ]);
  if(!(cfg.data.values||[]).length){
   await s.spreadsheets.values.update({spreadsheetId:SHEET_ID,range:"'"+CFG+"'!A1:E5",valueInputOption:"RAW",requestBody:{values:[
@@ -42,6 +44,10 @@ async function ensure(){
  if(JSON.stringify(headers.data.values?.[0]||[])!==JSON.stringify(expected))await s.spreadsheets.values.update({spreadsheetId:SHEET_ID,range:"'"+TAB+"'!AC1:AH1",valueInputOption:"RAW",requestBody:{values:[expected]}});
   if(!(noteHeaders.data.values||[]).length)await s.spreadsheets.values.update({spreadsheetId:SHEET_ID,range:"'"+NOTES_TAB+"'!A1:D1",valueInputOption:"RAW",requestBody:{values:[NOTE_HEADERS]}});
   if(x(telecomHeader.data.values?.[0]?.[0])!=="Vínculo laboral telecomunicaciones")await s.spreadsheets.values.update({spreadsheetId:SHEET_ID,range:"'"+TAB+"'!AI1",valueInputOption:"RAW",requestBody:{values:[["Vínculo laboral telecomunicaciones"]]}});
+ const attendanceExpected=["Asistencia","Asistencia actualizada el","Asistencia actualizada por"];
+ const existing=attendanceHeaders.data.values?.[0]||[];
+ if(existing.some((v,i)=>v&&v!==attendanceExpected[i]))throw Error("ATTENDANCE_COLUMNS_OCCUPIED");
+ if(JSON.stringify(existing)!==JSON.stringify(attendanceExpected))await s.spreadsheets.values.update({spreadsheetId:SHEET_ID,range:"'"+TAB+"'!AJ1:AL1",valueInputOption:"RAW",requestBody:{values:[attendanceExpected]}});
  return s;
 }
 async function states(s){
@@ -61,7 +67,7 @@ function record(row,index,adminAccess=false){
  const decision=x(row[10]),telecomFamily=x(row[34]);
  const qualified=["Decido","Compartimos"].includes(decision)&&telecomFamily==="No";
  const eligibilityReason=!["Decido","Compartimos"].includes(decision)?"No participa en las decisiones del hogar":telecomFamily==="Sí"?"Vínculo laboral con telecomunicaciones":telecomFamily!=="No"?"Pendiente de verificar vínculo con telecomunicaciones":"";
-  return {row:index+2,id:x(row[1]),registered:x(row[0]),first:x(row[2]),last:x(row[3]),age:x(row[4]),phone:x(row[5]),email:adminAccess?x(row[6]):"",barrio:x(row[7]),address:adminAccess?x(row[8]):"",stratumBill:x(row[9]),decision,telecomFamily,eligibilityReason,eligible:qualified,internet:x(row[11]),operator:x(row[12]),otherOperator:x(row[13]),source:x(row[15]),consent:x(row[16]),geoLat:adminAccess?x(row[18]):"",geoLng:adminAccess?x(row[19]):"",geoAccuracy:adminAccess?x(row[20]):"",geoStatus:x(row[21]),geoAt:adminAccess?x(row[22]):"",stratum:x(row[25]||row[9]),income:adminAccess?x(row[26]):"",status:STATUSES.includes(x(row[17]))?x(row[17]):"Preinscrito",availability:prefs(row),assigned:x(row[28]),updated:x(row[29]),updatedBy:adminAccess?x(row[30]):"",campaign:x(row[31])||CAMPAIGN,cedula:adminAccess?x(row[33]):""};
+  return {row:index+2,id:x(row[1]),registered:x(row[0]),first:x(row[2]),last:x(row[3]),age:x(row[4]),phone:x(row[5]),email:adminAccess?x(row[6]):"",barrio:x(row[7]),address:adminAccess?x(row[8]):"",stratumBill:x(row[9]),decision,telecomFamily,eligibilityReason,eligible:qualified,internet:x(row[11]),operator:x(row[12]),otherOperator:x(row[13]),source:x(row[15]),consent:x(row[16]),geoLat:adminAccess?x(row[18]):"",geoLng:adminAccess?x(row[19]):"",geoAccuracy:adminAccess?x(row[20]):"",geoStatus:x(row[21]),geoAt:adminAccess?x(row[22]):"",stratum:x(row[25]||row[9]),income:adminAccess?x(row[26]):"",status:STATUSES.includes(x(row[17]))?x(row[17]):"Preinscrito",attendance:ATTENDANCE.includes(x(row[35]))?x(row[35]):"Pendiente",availability:prefs(row),assigned:x(row[28]),updated:x(row[29]),updatedBy:adminAccess?x(row[30]):"",campaign:x(row[31])||CAMPAIGN,cedula:adminAccess?x(row[33]):""};
 }
 async function notes(s){
  const r=await s.spreadsheets.values.get({spreadsheetId:SHEET_ID,range:"'"+NOTES_TAB+"'!A2:D3000",valueRenderOption:"UNFORMATTED_VALUE"});
@@ -76,7 +82,7 @@ async function notes(s){
  return byId;
 }
 async function records(s,adminAccess=false){
- const r=await s.spreadsheets.values.get({spreadsheetId:SHEET_ID,range:"'"+TAB+"'!A2:AI3000",valueRenderOption:"UNFORMATTED_VALUE"});
+ const r=await s.spreadsheets.values.get({spreadsheetId:SHEET_ID,range:"'"+TAB+"'!A2:AL3000",valueRenderOption:"UNFORMATTED_VALUE"});
  return (r.data.values||[]).map((v,i)=>record(v,i,adminAccess)).filter(r=>r.id.startsWith("EO-"));
 }
 function summaryData(rs,slots){
@@ -170,6 +176,16 @@ async function handle(req,res){
     await s.spreadsheets.values.append({spreadsheetId:SHEET_ID,range:"'"+NOTES_TAB+"'!A:D",valueInputOption:"RAW",insertDataOption:"INSERT_ROWS",requestBody:{values:[[at,row.id,actor.email,note]]}});
     return res.status(200).json({ok:true,at,author:actor.email});
    }
+  if(action==="setAttendance"){
+   if(!actor.admin)return res.status(403).json({error:"Acceso no autorizado"});
+   const row=byId.get(x(payload.id)),attendance=x(payload.attendance);
+   if(!row)return res.status(404).json({error:"Inscripción no encontrada"});
+   if(!ATTENDANCE.includes(attendance))return res.status(400).json({error:"Asistencia inválida"});
+   const now=await s.spreadsheets.values.get({spreadsheetId:SHEET_ID,range:"'"+TAB+"'!B"+row.row});
+   if(x(now.data.values?.[0]?.[0])!==row.id)return res.status(409).json({error:"La inscripción cambió de posición. Actualiza el tablero."});
+   await s.spreadsheets.values.update({spreadsheetId:SHEET_ID,range:"'"+TAB+"'!AJ"+row.row+":AL"+row.row,valueInputOption:"RAW",requestBody:{values:[[attendance,new Date().toISOString(),actor.email]]}});
+   return res.status(200).json({ok:true,attendance});
+  }
   if(action==="update"){
    const r=byId.get(x(payload.id));
    if(!r)return res.status(404).json({error:"Inscripción no encontrada"});
