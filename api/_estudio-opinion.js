@@ -80,8 +80,19 @@ module.exports=async(req,res)=>{
  try{
   if(!SHEET_ID)throw new Error("STORAGE_NOT_CONFIGURED");
   if(req.query?.summary==="1")return management.handle(req,res);
+  if(req.method==="POST"&&req.query?.preview==="1"){
+   const expected=process.env.OPINION_PREVIEW_PASSWORD;
+   if(!expected)return res.status(503).json({error:"Acceso de consulta temporalmente no disponible."});
+   if(!String(req.headers["content-type"]||"").includes("application/json"))return res.status(415).json({error:"Formato no permitido"});
+   await checkPublicRate(gauth(),{id:"OPINION_PREVIEW",rateLimit:5},req);
+   const crypto=require("crypto");
+   const hash=v=>crypto.createHash("sha256").update(v).digest();
+   const supplied=typeof req.body?.password==="string"?req.body.password:"";
+   if(supplied.length>200||!crypto.timingSafeEqual(hash(expected),hash(supplied)))return res.status(403).json({error:"Contraseña incorrecta."});
+   return res.status(200).json({html:require("./_opinion-preview")});
+  }
   // FO-CHG-191: close registration independently of cached configuration.
-  if(req.method==="POST"&&req.query?.manage!=="1"&&req.query?.preview!=="1")return res.status(403).json({error:"Las inscripciones están cerradas. Próximamente habilitaremos nuevas sesiones."});
+  if(req.method==="POST"&&req.query?.manage!=="1")return res.status(403).json({error:"Las inscripciones están cerradas. Próximamente habilitaremos nuevas sesiones."});
   if(req.method==="GET"&&req.query?.config==="1"){
    const data=await readPublicConfig();
    res.setHeader("Cache-Control","public, max-age=20, s-maxage=60, stale-while-revalidate=180");
