@@ -54,7 +54,7 @@ async function readPublicConfig(){
   if(management.SLOTS.some(slot=>!byId.has(slot.id)))throw Error("OPINION_SESSION_CONFIG_MISSING");
   const enabled=String(policy?.values?.[1]?.[0]??"TRUE").trim().toUpperCase()!=="FALSE";
   const slots=management.SLOTS.map(slot=>({...slot,open:String(byId.get(slot.id)[3]??"TRUE").trim().toUpperCase()!=="FALSE"}));
-  const data={publicEnabled:enabled,form:"ESTUDIO_OPINION_2026",slots};
+  const data={publicEnabled:false,form:"ESTUDIO_OPINION_2026",slots};
   publicConfigCache={at:Date.now(),data};
   return data;
  })().catch(error=>{
@@ -80,6 +80,8 @@ module.exports=async(req,res)=>{
  try{
   if(!SHEET_ID)throw new Error("STORAGE_NOT_CONFIGURED");
   if(req.query?.summary==="1")return management.handle(req,res);
+  // FO-CHG-191: close registration independently of cached configuration.
+  if(req.method==="POST"&&req.query?.manage!=="1"&&req.query?.preview!=="1")return res.status(403).json({error:"Las inscripciones están cerradas. Próximamente habilitaremos nuevas sesiones."});
   if(req.method==="GET"&&req.query?.config==="1"){
    const data=await readPublicConfig();
    res.setHeader("Cache-Control","public, max-age=20, s-maxage=60, stale-while-revalidate=180");
