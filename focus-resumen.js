@@ -292,7 +292,7 @@ function dataCell(r,key){
    }).join("");
   return '<select class="fq-assign" '+(info.canEdit?"":"disabled")+'>'+options+'</select>';
  }
- case "attendance":return '<select class="fq-attendance" aria-label="Asistencia" data-attendance="'+E(r.id)+'" data-value="'+E(r.attendance||"Pendiente")+'" '+(info.canEdit?"":"disabled")+">'+ATTENDANCE.map(a=>'<option '+((r.attendance||"Pendiente")===a?"selected":"")+">'+E(a)+"</option>").join("")+"</select>";
+ case "attendance":return '<select class="fq-attendance" aria-label="Asistencia" data-attendance="'+E(r.id)+'" data-value="'+E(r.attendance||"Pendiente")+'" '+(info.canEdit?"":"disabled")+'>'+ATTENDANCE.map(a=>'<option '+((r.attendance||"Pendiente")===a?"selected":"")+'>'+E(a)+'</option>').join("")+'</select>';
  case "status":{
   return '<select class="fq-status" data-current-status="'+E(r.status)+'" '+(info.canEdit?"":"disabled")+'>'+STATUSES.map(x=>'<option '+(r.status===x?"selected":"")+'>'+E(x)+'</option>').join("")+'</select>';
  }
