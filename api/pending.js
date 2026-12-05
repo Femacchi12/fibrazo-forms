@@ -1,4 +1,5 @@
 const {google}=require("googleapis");
+const readWithQuotaRetry=require("./_sheets-read");
 const {gauth,verifyUser,loadForms,loadUsers,isBaseAdmin,canUseDashboard}=require("./_core");
 
 // FO-CHG-032 · Fuente de verdad: FIBRAZO Forms - Automatizaciones y control / PENDIENTES.
@@ -17,7 +18,7 @@ function clean(value,max=260){return String(value||"").trim().slice(0,max);}
 let pendingFlight=null;
 async function readPending(auth){
   const sheets=google.sheets({version:"v4",auth});
-  const result=await sheets.spreadsheets.values.get({spreadsheetId:CONTROL_SHEET_ID,range:"PENDIENTES!A1:H300"});
+  const result=await readWithQuotaRetry(options=>sheets.spreadsheets.values.get({spreadsheetId:CONTROL_SHEET_ID,range:"PENDIENTES!A1:H300"},options));
   const rows=result.data.values||[];
   if(!rows.length||rows[0]?.[0]!=="ID"||rows[0]?.[3]!=="Estado")throw new Error("INVALID_PENDING_SCHEMA");
   const items=rows.slice(1).filter(r=>/^FO-PEN-\d+$/.test(String(r[0]||"").trim())).map(r=>({

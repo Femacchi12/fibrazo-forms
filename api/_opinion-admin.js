@@ -1,5 +1,6 @@
 // FO-CHG-149 — protected Focus Group management and manual session availability.
 const {google}=require("googleapis");
+const readWithQuotaRetry=require("./_sheets-read");
 const {gauth,verifyUser,isBaseAdmin,SHEET_ID,DEFAULT_DOMAIN}=require("./_core");
 const TAB="RESP_ESTUDIO_OPINION_2026",CFG="CONFIG_ESTUDIO_OPINION_2026",NOTES_TAB="OBS_ESTUDIO_OPINION_2026";
 const NOTE_HEADERS=["Creado el","ID inscripción","Autor","Observación"];
@@ -28,7 +29,7 @@ async function ensure(){
  if(columns<38)changes.push({appendDimension:{sheetId:responses.properties.sheetId,dimension:"COLUMNS",length:38-columns}});
  if(changes.length)await s.spreadsheets.batchUpdate({spreadsheetId:SHEET_ID,requestBody:{requests:changes}});
  const ranges=["'"+CFG+"'!A1:E5","'"+TAB+"'!AC1:AH1","'"+NOTES_TAB+"'!A1:D1","'"+TAB+"'!AI1","'"+TAB+"'!AJ1:AL1"];
- const result=await s.spreadsheets.values.batchGet({spreadsheetId:SHEET_ID,ranges});
+ const result=await readWithQuotaRetry(options=>s.spreadsheets.values.batchGet({spreadsheetId:SHEET_ID,ranges},options));
  const values=result.data.valueRanges||[];
  if(values.length!==ranges.length)throw Error("OPINION_SCHEMA_READ_INCOMPLETE");
  const [cfg,headers,noteHeaders,telecomHeader,attendanceHeaders]=values.map(data=>({data}));
