@@ -1335,6 +1335,11 @@
     stepper.hidden=state.policy?.showProgress===false;
     if(activeStep)requestAnimationFrame(()=>{if(activeStep.parentElement!==stepper||!window.matchMedia("(max-width:680px)").matches)return;stepper.scrollLeft=Math.max(0,activeStep.offsetLeft-(stepper.clientWidth-activeStep.offsetWidth)/2);});
     $("formStepCounter").hidden=state.policy?.showProgress===false;
+    const nextPreview=$("nextSectionPreview"),nextTitle=sections[state.sectionIndex+1]?.title;
+    if(nextPreview){
+      nextPreview.hidden=!nextTitle||state.policy?.showProgress===false;
+      nextPreview.textContent=nextPreview.hidden?"":"Siguiente sección · "+nextTitle;
+    }
     $("prevSection").hidden=state.sectionIndex===0;const last=state.sectionIndex===sections.length-1;$("nextSection").hidden=last;$("reviewForm").hidden=!last;updateTestReview();
     document.querySelectorAll(".operator-memory-inline").forEach(el=>el.remove());
     document.querySelectorAll(".territorial-coordinate-summary").forEach(el=>el.remove());
