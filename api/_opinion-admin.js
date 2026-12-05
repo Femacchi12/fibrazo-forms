@@ -1,5 +1,6 @@
 // FO-CHG-149 — protected Focus Group management and manual session availability.
 const {google}=require("googleapis");
+const readWithQuotaRetry=require("./_sheets-read");
 const {gauth,verifyUser,isBaseAdmin,SHEET_ID,DEFAULT_DOMAIN}=require("./_core");
 const TAB="RESP_ESTUDIO_OPINION_2026",CFG="CONFIG_ESTUDIO_OPINION_2026",NOTES_TAB="OBS_ESTUDIO_OPINION_2026";
 const NOTE_HEADERS=["Creado el","ID inscripción","Autor","Observación"];
@@ -27,13 +28,11 @@ async function ensure(){
  const columns=responses.properties.gridProperties.columnCount||26;
  if(columns<38)changes.push({appendDimension:{sheetId:responses.properties.sheetId,dimension:"COLUMNS",length:38-columns}});
  if(changes.length)await s.spreadsheets.batchUpdate({spreadsheetId:SHEET_ID,requestBody:{requests:changes}});
- const [cfg,headers,noteHeaders,telecomHeader,attendanceHeaders]=await Promise.all([
- s.spreadsheets.values.get({spreadsheetId:SHEET_ID,range:"'"+CFG+"'!A1:E5"}),
- s.spreadsheets.values.get({spreadsheetId:SHEET_ID,range:"'"+TAB+"'!AC1:AH1"}),
-  s.spreadsheets.values.get({spreadsheetId:SHEET_ID,range:"'"+NOTES_TAB+"'!A1:D1"}),
-  s.spreadsheets.values.get({spreadsheetId:SHEET_ID,range:"'"+TAB+"'!AI1"}),
- s.spreadsheets.values.get({spreadsheetId:SHEET_ID,range:"'"+TAB+"'!AJ1:AL1"})
- ]);
+ const ranges=["'"+CFG+"'!A1:E5","'"+TAB+"'!AC1:AH1","'"+NOTES_TAB+"'!A1:D1","'"+TAB+"'!AI1","'"+TAB+"'!AJ1:AL1"];
+ const result=await readWithQuotaRetry(options=>s.spreadsheets.values.batchGet({spreadsheetId:SHEET_ID,ranges},options));
+ const values=result.data.valueRanges||[];
+ if(values.length!==ranges.length)throw Error("OPINION_SCHEMA_READ_INCOMPLETE");
+ const [cfg,headers,noteHeaders,telecomHeader,attendanceHeaders]=values.map(data=>({data}));
  if(!(cfg.data.values||[]).length){
   await s.spreadsheets.values.update({spreadsheetId:SHEET_ID,range:"'"+CFG+"'!A1:E5",valueInputOption:"RAW",requestBody:{values:[
    ["Sesión","Fecha","Horario","Abierto","Actualizado por"],

@@ -1,0 +1,33 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+(async()=>{
+ const pending=fs.readFileSync(__dirname+'/../api/pending.js','utf8');
+ let reads=0,fail=false;
+ const ctx=vm.createContext({module:{exports:{}},process:{env:{}},Date,console,require:n=>n==='./_sheets-read'?require('../api/_sheets-read'):n==='googleapis'?{google:{sheets:()=>({spreadsheets:{values:{get:async()=>{reads++;await Promise.resolve();if(fail)throw Error('429');return {data:{values:[['ID','','','Estado'],['FO-PEN-1','Test','','Pendiente']]}};}}}})}}:{}});
+ vm.runInContext(pending+'\nthis.read=pendingData;this.expire=()=>{cache.expires=0};',ctx);
+ const results=await Promise.all(Array.from({length:20},()=>ctx.read({})));
+ assert.equal(reads,1);assert.equal(results[0].items.length,1);
+ await ctx.read({});assert.equal(reads,1);
+ ctx.expire();fail=true;await assert.rejects(ctx.read({}),/429/);fail=false;await ctx.read({});assert.equal(reads,3);
+ const opinion=fs.readFileSync(__dirname+'/../api/_opinion-admin.js','utf8');
+ assert.match(opinion,/values\.batchGet\(\{spreadsheetId:SHEET_ID,ranges\},options\)/);
+ assert.match(opinion,/OPINION_SCHEMA_READ_INCOMPLETE/);
+ const retry=require('../api/_sheets-read');
+ const waits=[];
+ const requestOptions={wait:async ms=>waits.push(ms),random:()=>0};
+ const throttled=Object.assign(Error('quota'),{response:{status:429,headers:{'retry-after':'1'}}});
+ let attempts=0;
+ assert.equal(await retry(async options=>{
+   assert.equal(options.retry,false);
+   if(++attempts<3)throw throttled;
+   return 'ok';
+ },requestOptions),'ok');
+ assert.deepEqual(waits,[1000,1000]);
+ await assert.rejects(retry(async()=>{throw throttled;},requestOptions),/quota/);
+ assert.deepEqual(waits,[1000,1000,1000,1000]);
+ const longWait=Object.assign(Error('long wait'),{response:{status:429,headers:{'retry-after':'60'}}});
+ await assert.rejects(retry(async()=>{throw longWait;},requestOptions),/long wait/);
+ await assert.rejects(retry(async()=>{throw Object.assign(Error('unauthorized'),{code:403});},requestOptions),/unauthorized/);
+ assert.equal(waits.length,4);
+ console.log('PASS GF-14.6: quota recovery, bounded retries and propagation');
+ console.log('PASS GF-14: pending single-flight and recovery; opinion schema batch read');
+})().catch(e=>{console.error(e);process.exitCode=1});
