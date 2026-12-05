@@ -8,7 +8,7 @@ const html=read("index.html");
 const style=read("executive-density.css");
 const sw=read("service-worker.js");
 assert.match(ui,/serverHistory:\[\],isTest:null,qaReference:null/);
-assert.match(ui,/state\.sectionIndex=0;state\.isTest=null/);
+assert.match(ui,/state\.sectionIndex=0;state\.isTest=id==="IMPACTO_SOCIAL"\?false:null/);
 assert.ok(html.includes('name="qaTestEntry" value="No">'));
 assert.ok(html.includes('name="qaTestEntry" value="Sí">'));
 assert.ok(!html.includes('name="qaTestEntry" value="No" checked'));
@@ -40,10 +40,10 @@ function exerciseContinue(valid){
   }};
   const next=new Function("state","isExplorationForm","currentSection","document",
     "validateSection","renderSection","showValidation","saveLastOperatorTendidoQuality",
-    "saveLastInfrastructure","saveLastOperators",nextFnSource+"return next;")(
+    "saveLastInfrastructure","saveLastOperators","setError","setStatus","const socialQaActive=()=>false;"+nextFnSource+"return next;")(
     state,()=>true,()=>({id:"coordenada"}),{querySelector:()=>coordinate},
     ()=>{validated++;assert.ok(state.gps);return[];},()=>{rendered++;},
-    ()=>{},()=>{},()=>{},()=>{}
+    ()=>{},()=>{},()=>{},()=>{},()=>{},()=>{}
   );
   next();
   return{applied,validated,rendered,section:state.sectionIndex};
