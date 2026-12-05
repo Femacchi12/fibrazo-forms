@@ -1,3 +1,7 @@
+// Keep previously shared Growth Hub URLs usable after the GitHub Pages cutover.
+if(location.pathname==="/"&&new URLSearchParams(location.search).get("view")==="hub"){
+  location.replace("https://femacchi12.github.io/fibrazo-growth-hub/");
+}
 (() => {
   const firebaseConfig = window.FIBRAZO_FIREBASE_CONFIG;
 
@@ -194,22 +198,16 @@
   }
   function savedView(){
     if(window.FIBRAZO_OPERATOR_NAV?.mapRequest(location.href).view)return "map";
-    if(new URL(location.href).searchParams.get("view")==="hub")return"hub";
     try{
       const value=localStorage.getItem(viewStorageKey())||"forms";
-      if(!["hub","forms","results","map","admin"].includes(value))return"forms";
+      if(!["forms","results","map","admin"].includes(value))return"forms";
       if(value==="admin"&&!window.FIBRAZO_ACCESS_META?.admin&&!window.FIBRAZO_ACCESS_META?.canCreateForms&&!window.FIBRAZO_ACCESS_META?.canManageUsers)return"forms";
       return value;
     }catch(_){return"forms";}
   }
   function setView(view="forms",{persist=true}={}) {
-    const access=window.FIBRAZO_ACCESS_META;
-    const canAdmin=!!(access?.admin||access?.canCreateForms||access?.canManageUsers);
-    if(view==="admin"&&!canAdmin)view="forms";
-    const target=["hub","forms","results","map","admin"].includes(view)?view:"forms";
+    const target=["forms","results","map","admin"].includes(view)?view:"forms";
     document.querySelectorAll("[data-view]").forEach((b)=>b.classList.toggle("active",b.dataset.view===target));
-    if ($("hubView")) $("hubView").hidden=target!=="hub"||!state.user;
-    if ($("growthHubAdmin")) $("growthHubAdmin").hidden=!canAdmin||!state.user;
     if ($("formsView")) $("formsView").hidden=target!=="forms";
     if ($("resultsView")) $("resultsView").hidden=target!=="results";
     if ($("mapView")) $("mapView").hidden=target!=="map";
