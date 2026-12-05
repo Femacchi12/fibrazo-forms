@@ -2856,3 +2856,12 @@ body.form-mode.impacto-social-mode #formWorkspace .form-grid>.social-field-card 
  body.form-mode.impacto-social-mode #formWorkspace .social-compare-row {padding:11px}
  body.form-mode.impacto-social-mode #formWorkspace .social-compare-group>summary{padding:12px}
 }
+
+/* GF-02/GF-03: neutral hierarchy and vertical standard choices; preserve segmented/GPS controls. */
+body.form-mode #formWorkspace .choice-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+body.form-mode #formWorkspace .choice-grid>.choice{background:#1C1C1C!important;color:#FFFFFF!important;border:1px solid #454545!important;min-height:44px;box-sizing:border-box;width:100%;border-radius:9px}
+body.form-mode #formWorkspace .choice-grid>.choice:has(input:checked){background:#00E69A!important;color:#000!important;border-color:#00E69A!important}
+body.form-mode #formWorkspace .choice-grid>.choice:focus-within{outline:2px solid #43FFA5;outline-offset:2px}
+body.form-mode #formWorkspace #sectionDescriptionDetails,body.form-mode.impacto-social-mode #formWorkspace :is(.section-heading #sectionDescriptionDetails,.section-heading .fbz-section-help,.social-info-text,.social-current-value,.social-compare-summary,.social-compare-group,.social-compare-group>summary){background:#141414!important;color:#FFFFFF!important;border-color:#414141!important}
+body.form-mode.impacto-social-mode #formWorkspace :is(#sectionDescription,.social-compare-row>strong,.social-compare-note,.social-school-directory small){color:#FFFFFF!important}
+body.form-mode.impacto-social-mode #formWorkspace .social-compare-actions button.selected{background:#00E69A!important;color:#000!important;border-color:#00E69A!important}
