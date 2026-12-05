@@ -14,7 +14,7 @@ function simulate({value="",dirty="0",originalGps=null,disabled=false}={}){
   const doc={querySelector:s=>s===".gps-exec-auto"?auto:entry};
   const next=new Function("state","isExplorationForm","currentSection","document","setError","setStatus",
     "validateSection","renderSection","showValidation","saveLastOperatorTendidoQuality",
-    "saveLastInfrastructure","saveLastOperators",nextSource+"return next;")(
+    "saveLastInfrastructure","saveLastOperators","const socialQaActive=()=>false;"+nextSource+"return next;")(
     state,()=>true,()=>({id:"coordenada"}),doc,()=>{errors++;},()=>{},
     ()=>{validated++;return state.gps||state.gpsCapturePending?[]:[{field:"coordenadas"}];},
     ()=>{rendered++;},()=>{},()=>{},()=>{},()=>{}

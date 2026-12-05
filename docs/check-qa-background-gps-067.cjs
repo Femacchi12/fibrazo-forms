@@ -24,7 +24,7 @@ async function simulate(success){
   const sections=[{id:"coordenada"},{id:"operadores"},{id:"infraestructura"},{id:"otros"},{id:"ubicacion"}];
   const review=new Function("backgroundTerritoryEnabled","state","requireTestChoice","isExplorationForm","setStatus","validateAll",
     "activeSections","renderSection","showValidation","$","buildReview","window",
-    "resolveExplorationMunicipality","currentSection",reviewBody+"return review;")(
+    "resolveExplorationMunicipality","currentSection","const socialQaActive=()=>false;"+reviewBody+"return review;")(
     ()=>false,state,()=>true,()=>true,()=>{},
     ()=>{validations++;return state.gps?[]:[{field:{section:"coordenada",key:"coordenadas"},message:"Sin GPS"}]},
     ()=>sections,()=>{},()=>{shownErrors++;},id=>elements[id],
