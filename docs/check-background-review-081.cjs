@@ -5,7 +5,7 @@ async function checkReview(point,pending){
  const state={gps:point,gpsCapturePending:pending,geoPromise:new Promise(()=>{}),form:{id:'EXPLORACION_PRESENCIAL'},locationValidated:false};
  const dom={formWorkspace:{hidden:false},reviewWorkspace:{hidden:true},successWorkspace:{hidden:true}};
  let built=0,validated=0,status='';
- const fn=new Function('backgroundTerritoryEnabled','requireTestChoice','state','window','setStatus','validateAll','activeSections','renderSection','showValidation','$','buildReview','isExplorationForm','resolveExplorationMunicipality',review+'return review;')(
+ const fn=new Function('backgroundTerritoryEnabled','requireTestChoice','state','window','setStatus','validateAll','activeSections','renderSection','showValidation','$','buildReview','isExplorationForm','resolveExplorationMunicipality','const socialQaActive=()=>false;'+review+'return review;')(
   ()=>true,()=>true,state,{FIBRAZO_BACKGROUND_TERRITORY:mod,scrollTo(){}},s=>status=s,()=>{validated++;return[]},()=>[],()=>{},()=>{},id=>dom[id],()=>built++,()=>true,async()=>{}
  );
  await Promise.race([fn(),new Promise((_,reject)=>setTimeout(()=>reject(Error('Review waited on territorial request')),100))]);
