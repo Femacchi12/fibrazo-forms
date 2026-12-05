@@ -21,7 +21,9 @@ async function save(body){
   assert.equal(res.code,200);
 }
 (async()=>{
-  await save({introMessage:'Nuevo texto'});
+  await save({introMessage:'Nuevo texto',name:' Formulario editado ',description:''});
+  assert.equal(writes.find(w=>w.range==='FORMULARIOS!B2').values[0][0],'Formulario editado');
+  assert.equal(writes.find(w=>w.range==='FORMULARIOS!C2').values[0][0],'');
   assert(writes.some(w=>w.range==='FORMULARIOS!T2:Y2'));
   assert(!writes.some(w=>w.range==='FORMULARIOS!I2:K2'));
   await save({publicEnabled:false});

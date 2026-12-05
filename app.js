@@ -389,6 +389,14 @@
     button.addEventListener("click", () => setView(button.dataset.view));
   });
 
+  window.addEventListener("fibrazo:form-settings-saved",({detail:form})=>{
+    const policy=window.FIBRAZO_FORM_POLICIES?.[form?.id];
+    if(!policy)return;
+    policy.name=form.name;
+    policy.description=form.description;
+    renderCards();
+  });
+
   function renderCards() {
     const host = $("formCards");
     host.innerHTML = "";
@@ -401,12 +409,14 @@
       const privateSlug=String(form.slug||form.id||"").toLowerCase();
       const privateUrl=location.origin+"/form/"+encodeURIComponent(privateSlug);
       const policy=window.FIBRAZO_FORM_POLICIES?.[form.id]||{};
+      const name=policy.name||form.name;
+      const description=policy.description??form.description;
       const databaseHtml=policy.canViewDatabase&&policy.databaseUrl
         ?'<a class="secondary-button compact form-db-link" href="'+escapeHtml(policy.databaseUrl)+'" target="_blank" rel="noopener">↗ Base de datos</a>'
         :"";
       card.innerHTML =
-        '<h3 class="form-card-title">' + (form.icon?'<img class="form-card-app-icon" src="'+escapeHtml(form.icon)+'" alt="" width="24" height="24">':'') + escapeHtml(form.name) + '</h3>' +
-        '<button class="primary-button form-open-button" type="button" aria-label="Abrir '+escapeHtml(form.name)+'">Abrir →</button>' +
+        '<h3 class="form-card-title">' + (form.icon?'<img class="form-card-app-icon" src="'+escapeHtml(form.icon)+'" alt="" width="24" height="24">':'') + escapeHtml(name) + '</h3>' +
+        '<button class="primary-button form-open-button" type="button" aria-label="Abrir '+escapeHtml(name)+'">Abrir →</button>' +
         '<details class="form-card-details">' +
           '<summary>Ver detalles</summary>' +
           '<div class="form-card-details-body">' +
@@ -414,7 +424,7 @@
               '<span class="eyebrow">' + escapeHtml(form.eyebrow || "FORMULARIO") + '</span>' +
               '<span class="status-badge">ACTIVO</span>' +
             '</div>' +
-            '<p>' + escapeHtml(form.description || "") + '</p>' +
+            '<p>' + escapeHtml(description || "") + '</p>' +
             '<div class="private-form-link">' +
               '<div><span>ACCESO DIRECTO PRIVADO</span><a href="' + escapeHtml(privateUrl) + '">' + escapeHtml(privateUrl) + '</a></div>' +
               '<button class="copy-private-link" type="button" aria-label="Copiar acceso directo">Copiar</button>' +

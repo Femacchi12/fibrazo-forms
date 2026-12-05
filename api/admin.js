@@ -179,6 +179,15 @@ module.exports=async(req,res)=>{
     const now=new Date().toISOString();
 
     if(mayEdit){
+      if(Object.hasOwn(body,"name")){
+        const name=typeof body.name==="string"?body.name.trim():"";
+        if(!name||name.length>120)throw httpError("INVALID_FORM_NAME",400);
+        data.push({range:`FORMULARIOS!B${form.row}`,values:[[name]]});
+      }
+      if(Object.hasOwn(body,"description")){
+        if(typeof body.description!=="string"||body.description.length>2000)throw httpError("INVALID_FORM_DESCRIPTION",400);
+        data.push({range:`FORMULARIOS!C${form.row}`,values:[[body.description.trim()]]});
+      }
       const requestedStatus=String(body.status??form.status??"Activo").trim().toUpperCase();
       if(!["ACTIVO","INACTIVO"].includes(requestedStatus))throw httpError("INVALID_FORM_STATUS",400);
       const status=requestedStatus==="ACTIVO"?"Activo":"Inactivo";
