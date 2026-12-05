@@ -48,6 +48,15 @@
   <link rel="stylesheet" href="/dashboard-refresh.css?v=20261105-6">
   <link rel="stylesheet" href="/visual-transversal-20261106.css?v=VIS021-20261106" />
   <link rel="stylesheet" href="/ajustes-visuales-20261106.css?v=FO-CHG-129">
+<style>
+.growth-hub-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.growth-hub-grid article{display:grid;grid-template-rows:auto 1fr auto;gap:10px;padding:18px;border:1px solid #363636;border-radius:14px;background:#1c1c1c;color:#fff;min-width:0}
+.growth-hub-grid article[hidden]{display:none}
+.growth-hub-grid h3,.growth-hub-grid p{margin:0}
+.growth-hub-grid p{color:#c8c8c8}
+.growth-hub-grid .primary-button{justify-self:start;text-decoration:none;background:#00e69a;color:#000}
+.growth-hub-grid .primary-button:focus-visible{outline:2px solid #43ffa5;outline-offset:3px}
+</style>
 </head>
 <body class="auth-pending">
   <section id="authGate" class="auth-gate" aria-live="polite">
@@ -107,8 +116,9 @@
 
     <section class="panel app-nav">
       <div class="section-title">
-        <div><span>NAVEGACIÓN</span><h2>Centro de formularios</h2></div>
+        <div><span>NAVEGACIÓN</span><h2>Growth Hub</h2></div>
         <div class="view-switch" role="tablist">
+          <button type="button" data-view="hub">Growth Hub</button>
           <button class="active" data-view="forms">Formularios</button>
           <button data-view="results">Resultados</button>
           <button data-view="map">Mapa</button>
@@ -128,6 +138,18 @@
             <div id="pendingList" class="pending-list"></div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section id="hubView" class="panel growth-hub" aria-labelledby="growthHubTitle" hidden>
+      <div class="section-title"><h2 id="growthHubTitle">Aplicaciones de Growth</h2></div>
+      <div class="growth-hub-grid">
+        <article><h3>FIBRAZO Forms</h3><p>Formularios operativos y sus resultados.</p><button class="primary-button" type="button" data-view="forms">Abrir Formularios</button></article>
+        <article><h3>Exploración Territorial</h3><p>Mapa de relevamientos, barrios y estratos.</p><button class="primary-button" type="button" data-view="map">Abrir Mapa</button></article>
+        <article><h3>Competencia</h3><p>Operadores, planes y análisis comercial.</p><a class="primary-button" href="https://femacchi12.github.io/dashboard-competencia-fibrazo/" target="_blank" rel="noopener noreferrer">Abrir Competencia ↗</a></article>
+        <article><h3>Impacto Social</h3><p>Seguimiento de iniciativas e instituciones.</p><a class="primary-button" href="https://femacchi12.github.io/dash-impacto-social-fibrazo/" target="_blank" rel="noopener noreferrer">Abrir Impacto Social ↗</a></article>
+        <article><h3>Redmine</h3><p>Seguimiento de tickets operativos.</p><a class="primary-button" href="https://femacchi12.github.io/dashboard-redmine/" target="_blank" rel="noopener noreferrer">Abrir Redmine ↗</a></article>
+        <article id="growthHubAdmin" hidden><h3>Administrar Forms</h3><p>Configuración y permisos de FIBRAZO Forms.</p><button class="primary-button" type="button" data-view="admin">Abrir Administración</button></article>
       </div>
     </section>
 
@@ -544,7 +566,7 @@
   <script src="/firebase-config.js?v=20261026-map110"></script>
   <script src="/forms-config.js?v=20261125-social177"></script>
   <script src="/operator-navigation.js?v=FO-CHG-135"></script>
-  <script src="/app.js?v=20261125-social177"></script>
+  <script src="/app.js?v=20261205-hub01"></script>
   <script src="/focus-resumen.js?v=20261129-focus-attendance190"></script>
   <script src="/access-v03.js?v=20261125-access171"></script>
   <script src="/background-territory.js?v=20261026-map110"></script>
