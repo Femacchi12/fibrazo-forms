@@ -261,6 +261,7 @@
           '<details class="admin-compact-section" data-admin-scope="edit">'+
             '<summary><div><span>EXPERIENCIA</span><strong>Presentación y comportamiento</strong></div><b>'+esc(experienceSummary(f))+'</b></summary>'+
             '<div class="compact-section-body">'+
+              '<div class="message-grid compact-messages"><label><span>Nombre del formulario</span><input data-field="name" maxlength="120" required value="'+esc(f.name||"")+'"></label><label><span>Descripción</span><textarea data-field="description" maxlength="2000">'+esc(f.description||"")+'</textarea></label></div>'+
               '<details class="nested-config"><summary>Mensajes de la encuesta</summary><div class="message-grid compact-messages"><label><span>Mensaje inicial</span><textarea data-field="introMessage" placeholder="Mensaje opcional al iniciar">'+esc(f.introMessage||"")+'</textarea></label><label><span>Mensaje final</span><textarea data-field="completionMessage" placeholder="Mensaje después de enviar">'+esc(f.completionMessage||"")+'</textarea></label></div></details>'+
               '<div class="compact-toggle-grid">'+
                 toggleRow("collectEmail","Recopilar correo verificado","Muestra y guarda el correo de Google.",!!f.collectEmail)+
@@ -517,12 +518,13 @@
     try{
       const r=await fetch("/api/admin",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+await tok()},body:JSON.stringify({
         formId:card.dataset.formId,status:checkbox("formActive")?"Activo":"Inactivo",publicEnabled:checkbox("publicEnabled"),domains:card._domains,allowedEmails:card._emails,
-        introMessage:value("introMessage"),completionMessage:value("completionMessage"),collectEmail:checkbox("collectEmail"),
+        name:value("name"),description:value("description"),introMessage:value("introMessage"),completionMessage:value("completionMessage"),collectEmail:checkbox("collectEmail"),
         shuffleQuestions:checkbox("shuffleQuestions"),showProgress:checkbox("showProgress"),allowMultipleResponses:checkbox("allowMultipleResponses"),
         rateLimit:value("rateLimit"),maxPhotos:value("maxPhotos"),maxPhotoMb:value("maxPhotoMb")
       })});
       const j=await r.json();if(!r.ok)throw new Error(j.error||"No se pudo guardar.");
       const i=items.findIndex(x=>x.id===j.form.id);if(i>=0)items[i]=j.form;
+      window.dispatchEvent(new CustomEvent("fibrazo:form-settings-saved",{detail:j.form}));
       openId=card.dataset.formId;renderForms();msg("Configuración guardada correctamente.","success");
     }catch(e){msg(e.message||"No se pudo guardar.","error");}
     finally{btn.disabled=false;}

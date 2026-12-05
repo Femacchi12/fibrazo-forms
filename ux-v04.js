@@ -154,11 +154,12 @@
     state.socialSchool=null;state.queuedCompletionId="";state.submissionQueued=false;state.form=form;window.FIBRAZO_ACTIVE_FORM_ID=form.id;state.policy=policy;state.sectionIndex=0;state.isTest=id==="IMPACTO_SOCIAL"?false:null;state.qaReference=null;state.territorialProgress=null;state.gps=null;state.photos=[];state.editId="";state.existingPhotoFields={};state.startedAt=Date.now();state.detectedCity="";state.citySource="";state.ispOptions=[];state.geoController?.abort();state.geoController=null;state.geoLookupId=0;state.geoLookupCancelled=false;state.locationBusy=false;state.gpsCapturePending=false;state.maxSectionReached=0;state.locationValidated=false;state.geoPromise=null;
     document.body.classList.add("form-mode");
     document.body.classList.toggle("impacto-social-mode",form.id==="IMPACTO_SOCIAL");
-    $("formTitle").textContent=form.name;
-    $("formDescription").textContent=form.description||"";
+    $("formTitle").textContent=policy.name||form.name;
+    const description=policy.description??form.description??"";
+    $("formDescription").textContent=description;
     $("formEyebrow").textContent=form.eyebrow||"FORMULARIO";
     const formInfo=$("formDescriptionDetails");
-    if(formInfo){formInfo.open=false;formInfo.hidden=!String(form.description||"").trim()&&!String(policy.introMessage||"").trim();}
+    if(formInfo){formInfo.open=false;formInfo.hidden=!description.trim()&&!String(policy.introMessage||"").trim();}
 
     const collect=policy.collectEmail!==false;
     const email=String(currentUser()?.email||"").trim();
