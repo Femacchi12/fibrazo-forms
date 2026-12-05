@@ -279,6 +279,28 @@
           '<div class="admin-card-actions compact-actions"><small>Última actualización: '+esc(f.updatedAt||"—")+(f.updatedBy?" · "+esc(f.updatedBy):"")+'</small>'+databaseHtml+'<button type="button" class="primary-button compact-save" data-save>Guardar cambios</button></div>'+
         '</div>';
 
+      if(f.canEditForm&&window.FIBRAZO_FORMS?.[f.id]){
+        const editor=document.createElement("details");editor.className="admin-compact-section";
+        editor.innerHTML='<summary><div><span>CONTENIDO</span><strong>Editar formulario</strong></div></summary><div class="compact-section-body"><label>Nombre visible<input data-content-name maxlength="160"></label><label>Descripción<textarea data-content-description maxlength="2000" rows="4"></textarea></label><button type="button" class="primary-button compact" data-content-publish>Publicar contenido</button><p role="status" data-content-status></p></div>';
+        const name=editor.querySelector("[data-content-name]"),description=editor.querySelector("[data-content-description]"),button=editor.querySelector("[data-content-publish]"),note=editor.querySelector("[data-content-status]");
+        name.value=f.name||window.FIBRAZO_FORMS[f.id].name;description.value=f.description??window.FIBRAZO_FORMS[f.id].description??"";
+        button.addEventListener("click",async()=>{
+          if(!name.value.trim()){note.textContent="Ingresa un nombre.";return;}
+          if(!window.confirm("¿Publicar el nombre y la descripción del formulario?"))return;
+          button.disabled=true;note.textContent="Guardando…";
+          try{
+            const r=await fetch("/api/admin",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+await tok()},body:JSON.stringify({formId:f.id,contentAction:"publish",name:name.value,description:description.value})});
+            const j=await r.json();if(!r.ok)throw Error(j.error||"No se pudo publicar");
+            f.name=j.name;f.description=j.description;
+            if(window.FIBRAZO_FORM_POLICIES?.[f.id])Object.assign(window.FIBRAZO_FORM_POLICIES[f.id],{name:j.name,description:j.description});
+            card.querySelector(".admin-accordion-head h3").textContent=j.name;
+            const liveCard=document.querySelector('.form-card[data-form-id="'+CSS.escape(f.id)+'"]');if(liveCard){const title=liveCard.querySelector("h3");if(title)title.textContent=j.name;const summary=liveCard.querySelector(".form-card-details-body p");if(summary)summary.textContent=j.description;}
+            note.textContent="Publicado. Los cambios se cargarán en nuevas aperturas.";
+          }catch(e){note.textContent=e.message||"No se pudo publicar";}
+          finally{button.disabled=false;}
+        });
+        card.querySelector(".admin-accordion-body").prepend(editor);
+      }
       card.querySelectorAll('[data-admin-scope="permissions"]').forEach(el=>{el.hidden=!f.canManagePermissions;});
       card.querySelectorAll('[data-admin-scope="edit"]').forEach(el=>{el.hidden=!f.canEditForm;});
       const saveButton=card.querySelector("[data-save]");

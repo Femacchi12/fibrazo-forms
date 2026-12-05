@@ -95,8 +95,7 @@
 
   document.addEventListener("click",e=>{
     const btn=e.target.closest(".form-card .form-open-button");if(!btn)return;
-    const title=btn.closest(".form-card")?.querySelector("h3")?.textContent?.trim();
-    const form=Object.values(forms).find(x=>x.name===title);if(!form)return;
+    const form=forms[btn.closest(".form-card")?.dataset.formId];if(!form)return;
     e.preventDefault();e.stopImmediatePropagation();openForm(form.id);
   },true);
 
@@ -148,9 +147,10 @@
 
   function openForm(id){
     collapseFormHistory();
-    const form=forms[id];if(!form)return;
+    const baseForm=forms[id];if(!baseForm)return;
     if(!publicMode&&window.FIBRAZO_ACCESS&&window.FIBRAZO_ACCESS[id]===false)return;
     const policy=policyFor(id);
+    const form={...baseForm,name:policy.name||baseForm.name,description:policy.description??baseForm.description};
     state.cancelGpsCapture?.();state.cancelGpsCapture=null;
     state.socialSchool=null;state.queuedCompletionId="";state.submissionQueued=false;state.form=form;window.FIBRAZO_ACTIVE_FORM_ID=form.id;state.policy=policy;state.sectionIndex=0;state.isTest=id==="IMPACTO_SOCIAL"?false:null;state.qaReference=null;state.territorialProgress=null;state.gps=null;state.photos=[];state.editId="";state.existingPhotoFields={};state.startedAt=Date.now();state.detectedCity="";state.citySource="";state.ispOptions=[];state.geoController?.abort();state.geoController=null;state.geoLookupId=0;state.geoLookupCancelled=false;state.locationBusy=false;state.gpsCapturePending=false;state.maxSectionReached=0;state.locationValidated=false;state.geoPromise=null;
     document.body.classList.add("form-mode");

@@ -409,7 +409,7 @@ if(location.pathname==="/"&&new URLSearchParams(location.search).get("view")==="
         ?'<a class="secondary-button compact form-db-link" href="'+escapeHtml(policy.databaseUrl)+'" target="_blank" rel="noopener">↗ Base de datos</a>'
         :"";
       card.innerHTML =
-        '<h3 class="form-card-title">' + (form.icon?'<img class="form-card-app-icon" src="'+escapeHtml(form.icon)+'" alt="" width="24" height="24">':'') + escapeHtml(form.name) + '</h3>' +
+        '<h3 class="form-card-title">' + (form.icon?'<img class="form-card-app-icon" src="'+escapeHtml(form.icon)+'" alt="" width="24" height="24">':'') + escapeHtml(policy.name||form.name) + '</h3>' +
         '<button class="primary-button form-open-button" type="button" aria-label="Abrir '+escapeHtml(form.name)+'">Abrir →</button>' +
         '<details class="form-card-details">' +
           '<summary>Ver detalles</summary>' +
@@ -418,7 +418,7 @@ if(location.pathname==="/"&&new URLSearchParams(location.search).get("view")==="
               '<span class="eyebrow">' + escapeHtml(form.eyebrow || "FORMULARIO") + '</span>' +
               '<span class="status-badge">ACTIVO</span>' +
             '</div>' +
-            '<p>' + escapeHtml(form.description || "") + '</p>' +
+            '<p>' + escapeHtml(policy.description??form.description??"") + '</p>' +
             '<div class="private-form-link">' +
               '<div><span>ACCESO DIRECTO PRIVADO</span><a href="' + escapeHtml(privateUrl) + '">' + escapeHtml(privateUrl) + '</a></div>' +
               '<button class="copy-private-link" type="button" aria-label="Copiar acceso directo">Copiar</button>' +

@@ -175,6 +175,19 @@ module.exports=async(req,res)=>{
     const mayManage=caps.base||permission.canManagePermissions;
     if(!mayEdit&&!mayManage)throw httpError("FORM_ADMIN_REQUIRED",403);
 
+    if(body.contentAction==="publish"){
+      if(!mayEdit)throw httpError("FORM_EDIT_REQUIRED",403);
+      if(typeof body.name!=="string"||typeof body.description!=="string")throw httpError("INVALID_FORM_CONTENT",400);
+      const name=body.name.trim(),description=body.description.trim();
+      if(!name||name.length>160||description.length>2000)throw httpError("INVALID_FORM_CONTENT",400);
+      const sheets=google.sheets({version:"v4",auth});
+      await sheets.spreadsheets.values.batchUpdate({spreadsheetId:SHEET_ID,requestBody:{valueInputOption:"RAW",data:[
+        {range:`FORMULARIOS!B${form.row}:C${form.row}`,values:[[name,description]]},
+        {range:`FORMULARIOS!O${form.row}:P${form.row}`,values:[[user.email,new Date().toISOString()]]}
+      ]}});
+      invalidateConfiguration();
+      return res.status(200).json({ok:true,name,description});
+    }
     const data=[];
     const now=new Date().toISOString();
 
