@@ -14,6 +14,7 @@ function kind(status){
   return "active";
 }
 function clean(value,max=260){return String(value||"").trim().slice(0,max);}
+let pendingFlight=null;
 async function readPending(auth){
   const sheets=google.sheets({version:"v4",auth});
   const result=await sheets.spreadsheets.values.get({spreadsheetId:CONTROL_SHEET_ID,range:"PENDIENTES!A1:H300"});
@@ -30,6 +31,11 @@ async function readPending(auth){
   cache={expires:Date.now()+CACHE_MS,items,updatedAt:new Date().toISOString()};
   return cache;
 }
+async function pendingData(auth){
+  if(cache.items&&Date.now()<cache.expires)return cache;
+  if(!pendingFlight)pendingFlight=readPending(auth).finally(()=>{pendingFlight=null;});
+  return pendingFlight;
+}
 module.exports=async(req,res)=>{
   res.setHeader("Cache-Control","private, no-store");
   try{
@@ -40,7 +46,7 @@ module.exports=async(req,res)=>{
     const u=users.find(x=>x.email===user.email);
     const admin=isBaseAdmin(user.email)||!!(u&&u.status==="ACTIVO"&&u.role==="ADMIN");
     if(!canUseDashboard(user,admin,forms))return res.status(403).json({error:"FORBIDDEN"});
-    const data=cache.items&&Date.now()<cache.expires?cache:await readPending(auth);
+    const data=await pendingData(auth);
     res.status(200).json({ok:true,updatedAt:data.updatedAt,activeCount:data.items.filter(x=>x.type==="active").length,pausedCount:data.items.filter(x=>x.type==="paused").length,items:data.items});
   }catch(error){
     console.error("PENDING_SUMMARY_READ_FAILED",error?.code||error?.message||"READ_FAILED");
