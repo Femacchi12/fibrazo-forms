@@ -88,3 +88,34 @@ body.form-mode #formWorkspace :is(.field-quick-tools,.gps-quick-tools)>button::a
  }
  body.form-mode #formWorkspace :is(.field-quick-tools,.gps-quick-tools)>button::after{inset-block:-6px}
 }
+
+/* VIS-021 · One native choice per row in the internal Forms workspace. */
+body.form-mode #formWorkspace .choice-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+body.form-mode #formWorkspace .field .choice-grid > .choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  overflow-wrap: anywhere;
+  border: 1px solid #3b3b3b;
+  background: #1c1c1c;
+  color: #fff;
+}
+body.form-mode #formWorkspace .field .choice-grid > .choice:has(input:checked) {
+  background: #00e69a;
+  border-color: #00e69a;
+  color: #000;
+}
+body.form-mode #formWorkspace .choice-grid > .choice:focus-within {
+  outline: 2px solid #43ffa5;
+  outline-offset: 2px;
+}
+body.form-mode #formWorkspace .choice-grid > .choice input {
+  flex: none;
+  accent-color: #141414;
+}
