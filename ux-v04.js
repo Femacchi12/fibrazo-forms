@@ -34,6 +34,7 @@
     return !publicMode&&String(currentUser()?.email||"").trim().toLowerCase()==="eduardo@fibrazo.com";
   }
   function socialQaActive(){return state.form?.id==="IMPACTO_SOCIAL"&&mayIdentifyTest()&&state.isTest===true;}
+  function qaNavigationActive(){return !!state.form&&!state.editId&&mayIdentifyTest()&&state.isTest===true;}
   function renderSocialQaToggle(){
     let bar=$("impactoSocialQaToggle");
     const anchor=$("sectionStepper");
@@ -43,15 +44,14 @@
       bar.innerHTML='<label class="social-qa-label"><input type="checkbox" id="impactoSocialQaSwitch"> <strong>Test</strong></label>';
       const topbar=$("formWorkspace")?.querySelector(".workspace-topbar");if(topbar)topbar.prepend(bar);else anchor.parentElement.insertBefore(bar,anchor);
       bar.querySelector("input").addEventListener("change",ev=>{
-        if(state.form?.id!=="IMPACTO_SOCIAL"||!mayIdentifyTest()){ev.target.checked=false;return;}
+        if(!state.form||state.editId||!mayIdentifyTest()){ev.target.checked=false;return;}
         state.isTest=ev.target.checked;
-        state.maxSectionReached=ev.target.checked?activeSections().length-1:Math.max(0,state.sectionIndex);
-        if(!ev.target.checked)state.maxSectionReached=state.sectionIndex;
+        if(!ev.target.checked){state.sectionIndex=0;state.maxSectionReached=0;}
         clearValidation();renderSection();
       });
     }
-    bar.hidden=!(state.form?.id==="IMPACTO_SOCIAL"&&mayIdentifyTest()&&!publicMode);
-    const input=bar.querySelector("input");if(input)input.checked=socialQaActive();
+    bar.hidden=!(state.form&&!state.editId&&mayIdentifyTest()&&!publicMode);
+    const input=bar.querySelector("input");if(input)input.checked=qaNavigationActive();
   }
   function updateTestReview(){
     const permitted=mayIdentifyTest();
@@ -67,7 +67,9 @@
   }
   $("formTestFlag")?.addEventListener("change",event=>{
     if(!mayIdentifyTest()||!event.target.matches('input[type="radio"]'))return;
+    const wasTest=state.isTest===true;
     state.isTest=event.target.value==="Sí";
+    if(wasTest&&!state.isTest){state.sectionIndex=0;state.maxSectionReached=0;renderSection();}
     $("formTestChoiceError")?.setAttribute("hidden","");
     updateTestReview();
     refreshQaStratumAutofill();
@@ -1323,9 +1325,9 @@
       x.type="button";
       x.className="step"+(i===state.sectionIndex?" active":i<state.sectionIndex?" complete":" future");
       x.innerHTML="<span>"+(i+1)+"</span><small>"+esc(s.title)+"</small>";
-      x.disabled=i>state.maxSectionReached&&!socialQaActive();
+      x.disabled=i>state.maxSectionReached&&!qaNavigationActive();
       x.setAttribute("aria-current",i===state.sectionIndex?"step":"false");
-      if(i!==state.sectionIndex&&(i<=state.maxSectionReached||socialQaActive())){
+      if(i!==state.sectionIndex&&(i<=state.maxSectionReached||qaNavigationActive())){
         x.title="Ir a "+s.title;
         x.addEventListener("click",()=>{state.sectionIndex=i;renderSection();});
       }
