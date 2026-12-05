@@ -56,11 +56,12 @@ async function configurationRows(auth,index){
 
 async function loadForms(auth){
   const rows=await configurationRows(auth,0);
-  return rows.filter(row=>row[0]).map((row,index)=>{
+  return rows.flatMap((row,index)=>{
+    if(!row[0])return [];
     const legacyAccess=String(row[8]||"PRIVADO").toUpperCase();
     const domains=splitDomains(row[10]||"");
     const boolAt=(idx,fallback)=>row[idx]===undefined||row[idx]===""?fallback:toBool(row[idx]);
-    return {
+    return [{
       row:index+2,id:String(row[0]||"").toUpperCase(),name:String(row[1]||""),description:String(row[2]||""),
       status:String(row[3]||"Activo"),slug:String(row[4]||""),sheet:String(row[5]||""),
       allowsGps:toBool(row[6]),allowsPhotos:toBool(row[7]),access:legacyAccess,
@@ -71,7 +72,7 @@ async function loadForms(auth){
       introMessage:String(row[19]||"").slice(0,2000),completionMessage:String(row[20]||"").slice(0,2000),
       collectEmail:boolAt(21,true),shuffleQuestions:boolAt(22,false),showProgress:boolAt(23,true),allowMultipleResponses:boolAt(24,true),
       databaseUrl:String(row[25]||""),createdBy:String(row[26]||""),createdAt:String(row[27]||"")
-    };
+    }];
   });
 }
 
