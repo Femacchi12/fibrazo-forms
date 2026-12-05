@@ -182,3 +182,7 @@ En QA, las opciones internas de Estratos, Barrios y Troncales pasan a filas cont
 
 ### FO-CHG-046 — Capas territoriales habilitadas por una sola ciudad (15/10/2026)
 En QA, Estratos, Barrios y Troncales permanecen visibles como cabeceras pero muestran `0 seleccionados` en rojo y no se despliegan cuando hay cero o más de una ciudad elegida. Los puntos completados sí conservan el filtro multiciudad. Al quedar exactamente una ciudad, los contadores territoriales cambian a verde, se habilitan sus selectores y Estratos activa automáticamente 1, 2 y 3; cambiar nuevamente el alcance cancela solicitudes, limpia geometrías y evita consultas territoriales sin ciudad única. El selector de Ciudades deja de mostrar el chip redundante con el nombre elegido, pero conserva búsqueda, casillas y contador. El tachado rojo del ojo queda limitado al propio icono. Operadores continúa recalculándose desde los puntos de la ciudad o ciudades elegidas. Producción no modificada.
+
+### GF-03 y GF-05 — Opciones verticales y siguiente sección (05/12/2026)
+
+El formulario interno muestra una opción por fila, con foco visible y estado seleccionado VIS-021. La indicación de la siguiente sección usa las secciones activas y respeta la configuración de visibilidad del progreso. Se actualiza la caché PWA. Mapa QA verifica las seis opciones fijas sin buscador y distingue Barrios de las capas que admiten selección multiciudad. Las 46 comprobaciones de Forms pasaron localmente. La revisión visual autenticada de esta entrega queda pendiente.

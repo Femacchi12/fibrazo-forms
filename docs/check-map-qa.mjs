@@ -9,8 +9,10 @@ for(const path of scripts)new vm.Script(read(path),{filename:path});
 const html=read("index.html"),css=read("styles.css"),map=read("map-v01.js"),backend=read("api/submissions.js"),apiMap=read("api/map.js"),ui=read("ux-v04.js"),types=read("map-controls-ui.js");
 const expectedPalette={"1":"#22C55E","2":"#FACC15","3":"#3B82F6","4":"#EF4444","5":"#A855F7","6":"#EC4899"};
 for(const [k,v] of Object.entries(expectedPalette))assert.ok(map.includes('"'+k+'":"'+v+'"'),"Estrato "+k+" debe ser "+v);
-for(const id of ["formTestFlag","mapFloatingTools","mapFloatingHost","mapShowTests","mapTestControl","mapEstratoSearch","mapFiltersPanel","mapLayersPanel","mapPointLegendPanel"])
+for(const id of ["formTestFlag","mapFloatingTools","mapFloatingHost","mapShowTests","mapTestControl","mapEstratoOptions","mapFiltersPanel","mapLayersPanel","mapPointLegendPanel"])
   assert.equal(html.split('id="'+id+'"').length,2,"Un solo control "+id);
+assert.ok(!html.includes('id="mapEstratoSearch"'), "Estratos muestra seis opciones fijas, sin buscador");
+assert.match(map,/options\.innerHTML=\["1","2","3","4","5","6"\]\.map/);
 assert.ok(!html.includes('id="reviewTestFlag"'),"La bandera QA no se duplica en revisión");
 assert.ok(html.includes("/map-controls-ui.js?v=")&&read("service-worker.js").includes('"/map-controls-ui.js"'),"UI nueva cargada y cacheada");
 assert.ok(backend.includes('throw httpError("TEST_FLAG_FORBIDDEN",403)'),"Guardia de token");
@@ -21,7 +23,7 @@ assert.ok(backend.includes("submissionRow[28]=payload.isTest"),"Metadatos en Chu
 assert.ok(backend.includes("submissionRow[31]=payload.isTest"),"Metadatos en Inteligencia");
 assert.ok(apiMap.includes('canViewTests=email==="eduardo@fibrazo.com"'),"Solo propietario puede recuperar QA");
 assert.equal(apiMap.split("if(isTest&&(!includeTests||rowEmail!==email))continue").length,3,"Filtrar QA en ambos orígenes");
-assert.ok(ui.includes("isTest:null")&&ui.includes("state.isTest=null")&&ui.includes("isTest:mayIdentifyTest()&&state.isTest"),"La respuesta QA exige selección explícita y no inicia como prueba");
+assert.ok(ui.includes("isTest:null")&&ui.includes('state.isTest=id==="IMPACTO_SOCIAL"?false:null')&&ui.includes("isTest:mayIdentifyTest()&&state.isTest"),"La respuesta QA exige selección explícita y no inicia como prueba");
 assert.ok(types.includes('input.type="search"')&&types.includes("select.dispatchEvent"),"Filtros tecleables enlazados al select original");
 assert.ok(map.includes("googlePointUrl(lat,lng)"),"Google Maps como marcador, no ruta");
 const manifest=JSON.parse(read("docs/flow-sync-manifest.json"));
@@ -30,13 +32,13 @@ for(const form of Object.values(manifest.forms)){
   assert.equal(form.qaTestFlow?.visibleOnlyFor,"eduardo@fibrazo.com");
 }
 const xml=read("docs/FIBRAZO_Forms_Flujos.drawio");
-assert.equal(xml.split("[decision:es_prueba]").length,5,"Cuatro diagramas QA");
+assert.equal(xml.split("[decision:es_prueba]").length,Object.keys(manifest.forms).length+1,"Un marcador QA por formulario");
 assert.equal((css.match(/{/g)||[]).length,(css.match(/}/g)||[]).length,"CSS balanceado");
-console.log("FO-CHG-021: sintaxis JS, fuentes, permisos QA, metadatos, colores, 4 flujos y CSS OK");
+console.log("FO-CHG-021: sintaxis JS, fuentes, permisos QA, metadatos, colores, flujos y CSS OK");
 
 const formFlagPosition=html.indexOf('id="formTestFlag"');
 assert.ok(formFlagPosition>html.indexOf('id="dynamicFields"')&&formFlagPosition<html.indexOf('id="reviewForm"'),"Selector QA como última pregunta antes de revisar");
-assert.ok(ui.includes("isLastSection")&&ui.includes('box.hidden=!(permitted&&isLastSection)'),"Selector QA solo en la última sección");
+assert.ok(ui.includes("isLastSection")&&ui.includes('box.hidden=!(permitted&&isLastSection&&state.form?.id!==\"IMPACTO_SOCIAL\")'),"Selector QA solo en la última sección");
 assert.ok(types.includes('strata.className="map-reference-group map-strata-index"')&&html.includes('data-floating-tab="legend"'),"Índice de estratos desplegable solo en Referencia");
 assert.ok(map.includes("Índice de formas de los elementos")&&map.includes("Índice de operadores"),"Índices de formas y operadores desplegables");
 assert.ok(!html.includes('id="mapFiltersToggle"')&&!html.includes('id="mapLayersToggle"'),"Sin barra de botones duplicados");
@@ -104,7 +106,8 @@ assert.ok(map.includes("HISTÓRICO 2022 · SOLO QA")&&read("map-controls-ui.js")
 assert.ok(read("api/_map-city-catalog.js").includes("QA_ESTRATOS"),"Ciudades en estado QA se ofrecen solo en versión QA");
 assert.ok(map.includes("centerQaCityIfEmpty")&&map.includes("QA_CITY_BOUNDS"),"Mapa centra ciudades nuevas sin puntos");
 assert.equal(html.split('id="mapEstratoOptimizePilot"').length,2,"Control QA de estratos único");
-assert.ok(map.includes('territorialCityReady=()=>filterValues("mapCityFilter").length===1')&&map.includes('state.polygonSelections.estratos=new Set(["1","2","3"])'),"Capas territoriales requieren una ciudad y preseleccionan estratos 1, 2 y 3");
-assert.ok(map.includes('state.polygonActive[layer]=ready&&layer==="estratos"')&&types.includes("territorial-locked"),"Cero o varias ciudades apagan capas y bloquean sus desplegables");
+assert.ok(map.includes('territorialCityReady=()=>filterValues("mapCityFilter").length===1'),"Barrios requiere una ciudad");
+assert.ok(map.includes('estratosCityReady=()=>filterValues("mapCityFilter").length>=1')&&map.includes('troncalesCityReady=()=>filterValues("mapCityFilter").length>=1'),"Estratos y Troncales admiten una o varias ciudades");
+assert.ok(map.includes('priorStrata:["1","2","3"]')&&types.includes('classList.toggle("territorial-locked",!ready)'),"Selección inicial de estratos y bloqueo según disponibilidad de cada capa");
 assert.ok(types.includes('compactCity=select.id==="mapCityFilter"')&&alignmentCss.includes('data-control="mapCityFilter"'),"Ciudad oculta el chip redundante y conserva el selector");
 assert.ok(alignmentCss.includes("FO-CHG-046")&&alignmentCss.includes("position:relative!important")&&alignmentCss.includes("territorial-ready"),"El tachado del ojo queda contenido y los estados rojo/verde son visibles");
