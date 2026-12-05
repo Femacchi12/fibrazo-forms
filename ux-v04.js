@@ -39,10 +39,9 @@
     let bar=$("impactoSocialQaToggle");
     const anchor=$("sectionStepper");
     if(!anchor)return;
-    if(!bar){
-      bar=document.createElement("div");bar.id="impactoSocialQaToggle";bar.className="social-qa-bar";
-      bar.innerHTML='<label class="social-qa-label"><input type="checkbox" id="impactoSocialQaSwitch"> <strong>Test</strong></label>';
-      const topbar=$("formWorkspace")?.querySelector(".workspace-topbar");if(topbar)topbar.prepend(bar);else anchor.parentElement.insertBefore(bar,anchor);
+    if(!bar)return;
+    if(!bar.dataset.bound){
+      bar.dataset.bound="1";
       bar.querySelector("input").addEventListener("change",ev=>{
         if(!state.form||state.editId||!mayIdentifyTest()){ev.target.checked=false;return;}
         state.isTest=ev.target.checked;

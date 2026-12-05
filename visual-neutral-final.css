@@ -12,3 +12,9 @@ html body:is(body,body.form-mode) :is(#formWorkspace,.form-workspace) .choice-gr
 html body:is(body,body.form-mode) :is(#formWorkspace,.form-workspace) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),textarea,select){background:#1C1C1C!important;color:#fff!important;border-color:#454545!important}
 html body:is(body,body.form-mode) :is(.required,.required-mark,.field-error){color:#FF5656!important}
 html body :is(button,a,input,select,textarea):focus-visible{outline:2px solid #43FFA5;outline-offset:2px}
+
+#formWorkspace #impactoSocialQaToggle.qa-mode-panel:not([hidden]){display:flex!important;align-items:center;flex-wrap:wrap;gap:10px;padding:10px 12px;margin:8px 0;background:#1C1C1C!important;border:1px solid #454545;border-radius:9px;color:#fff!important}
+#formWorkspace #impactoSocialQaToggle[hidden]{display:none!important}
+#impactoSocialQaToggle label{display:flex;align-items:center;gap:8px;cursor:pointer;color:#fff!important}
+#impactoSocialQaToggle input{width:20px;height:20px;accent-color:#00E69A}
+#impactoSocialQaToggle small{color:#bdbdbd!important}
