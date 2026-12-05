@@ -201,12 +201,15 @@ module.exports=async(req,res)=>{
       );
     }
 
-    if(mayManage){
+    const changesAccess=["publicEnabled","allowedEmails","domains"].some(key=>Object.hasOwn(body,key));
+    if(mayManage&&changesAccess){
       const publicEnabled=toBool(body.publicEnabled,form.publicEnabled);
-      const allowedEmails=splitEmails(body.allowedEmails||"");
-      const domains=splitDomains(body.domains||"");
-      const emailsEnabled=allowedEmails.length>0;
-      const domainsEnabled=domains.length>0;
+      const sendsEmails=Object.hasOwn(body,"allowedEmails");
+      const sendsDomains=Object.hasOwn(body,"domains");
+      const allowedEmails=sendsEmails?splitEmails(body.allowedEmails):form.allowedEmails;
+      const domains=sendsDomains?splitDomains(body.domains):form.domains;
+      const emailsEnabled=sendsEmails?allowedEmails.length>0:form.emailsEnabled;
+      const domainsEnabled=sendsDomains?domains.length>0:form.domainsEnabled;
       if(allowedEmails.length>100)throw httpError("TOO_MANY_EMAILS",400);
       if(domains.length>20)throw httpError("TOO_MANY_DOMAINS",400);
       if(domains.some(d=>!/^@[a-z0-9.-]+\.[a-z]{2,}$/i.test(d)))throw httpError("INVALID_DOMAIN",400);
