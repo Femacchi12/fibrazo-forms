@@ -284,7 +284,7 @@
         editor.innerHTML='<summary><div><span>CONTENIDO</span><strong>Editar formulario</strong></div></summary><div class="compact-section-body"><label>Nombre visible<input data-content-name maxlength="160"></label><label>Descripción<textarea data-content-description maxlength="2000" rows="4"></textarea></label><button type="button" class="primary-button compact" data-content-publish>Publicar contenido</button><p role="status" data-content-status></p></div>';
         const name=editor.querySelector("[data-content-name]"),description=editor.querySelector("[data-content-description]"),button=editor.querySelector("[data-content-publish]"),note=editor.querySelector("[data-content-status]");
         name.value=f.name||window.FIBRAZO_FORMS[f.id].name;description.value=f.description??window.FIBRAZO_FORMS[f.id].description??"";
-        const base=window.FIBRAZO_FORMS[f.id],controls=[];
+        const base=window.FIBRAZO_FORMS[f.id],controls=[],optionEditors=[];
         const addText=(host,group,id,key,title,original)=>{
           const label=document.createElement("label"),input=document.createElement("textarea");label.textContent=title;input.rows=2;input.maxLength=2000;
           input.value=f.content?.[group]?.[id]?.[key]??original??"";label.append(input);host.append(label);
@@ -299,11 +299,30 @@
           for(const field of base.fields.filter(x=>x.section===section.id)){
             const item=document.createElement("details");item.className="nested-config";const title=document.createElement("summary");title.textContent=f.content?.fields?.[field.key]?.label||field.label;item.append(title);
             addText(item,"fields",field.key,"label","Pregunta",field.label);
-            addText(item,"fields",field.key,"help","Ayuda",field.help);panel.append(item);
+            addText(item,"fields",field.key,"help","Ayuda",field.help);
+            if(["radio","checkbox","select"].includes(field.type)&&Array.isArray(field.options)&&field.options.every(o=>typeof o==="string")&&new Set(field.options).size===field.options.length){
+              const list=document.createElement("div");list.className="nested-config";
+              const heading=document.createElement("p");heading.textContent="Opciones: etiqueta visible y orden (valor original fijo)";item.append(heading,list);
+              const original=field.options.map(value=>({value,label:value}));
+              const saved=f.content?.fields?.[field.key]?.options||[];
+              const known=new Map(original.map(o=>[o.value,o]));
+              const ordered=saved.filter(o=>known.has(o.value)).map(o=>({value:o.value,label:o.label}));
+              for(const o of original)if(!ordered.some(x=>x.value===o.value))ordered.push(o);
+              for(const o of ordered){
+                const row=document.createElement("div");row.className="compact-section-body";row.dataset.optionValue=o.value;
+                const label=document.createElement("label");label.textContent="Valor interno: "+o.value;
+                const input=document.createElement("input");input.type="text";input.maxLength=300;input.value=o.label;input.dataset.optionLabel="1";label.append(input);
+                const up=document.createElement("button"),down=document.createElement("button");up.type=down.type="button";up.textContent="↑ Subir";down.textContent="↓ Bajar";
+                up.addEventListener("click",()=>{if(row.previousElementSibling)list.insertBefore(row,row.previousElementSibling);});
+                down.addEventListener("click",()=>{if(row.nextElementSibling)list.insertBefore(row.nextElementSibling,row);});
+                row.append(label,up,down);list.append(row);
+              }optionEditors.push({key:field.key,list,original});
+            }
+            panel.append(item);
           }structure.append(panel);
         }
         button.before(structure);
-        const collectContent=()=>{const content={sections:{},fields:{}};for(const x of controls){if(x.input.value===x.original)continue;(content[x.group][x.id]??={})[x.key]=x.input.value;}return content;};
+        const collectContent=()=>{const content={sections:{},fields:{}};for(const x of controls){if(x.input.value===x.original)continue;(content[x.group][x.id]??={})[x.key]=x.input.value;}for(const x of optionEditors){const options=[...x.list.children].map(row=>({value:row.dataset.optionValue,label:row.querySelector("[data-option-label]").value}));if(JSON.stringify(options)!==JSON.stringify(x.original))(content.fields[x.key]??={}).options=options;}return content;};
         button.addEventListener("click",async()=>{
           if(!name.value.trim()){note.textContent="Ingresa un nombre.";return;}
           if(!window.confirm("¿Publicar el contenido visible del formulario?"))return;

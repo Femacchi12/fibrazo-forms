@@ -14,6 +14,14 @@ function cleanContent(input){
       if(!/^[a-zA-Z0-9_-]{1,100}$/.test(id)||["__proto__","constructor","prototype"].includes(id)||!entry||typeof entry!=="object"||Array.isArray(entry))throw httpError("INVALID_CONTENT",400);
       const clean={};
       for(const key of keys){if(!Object.hasOwn(entry,key))continue;const v=entry[key];if(typeof v!=="string"||v.length>2000||(["title","label"].includes(key)&&!v.trim()))throw httpError("INVALID_CONTENT",400);clean[key]=v.trim();}
+      if(group==="fields"&&Object.hasOwn(entry,"options")){
+        if(!Array.isArray(entry.options)||entry.options.length>150)throw httpError("INVALID_OPTIONS",400);
+        const seen=new Set();
+        clean.options=entry.options.map(o=>{
+          if(!o||typeof o.value!=="string"||typeof o.label!=="string"||!o.label.trim()||o.label.length>300||o.value.length>500||seen.has(o.value))throw httpError("INVALID_OPTIONS",400);
+          seen.add(o.value);return {value:o.value,label:o.label.trim()};
+        });
+      }
       if(Object.keys(clean).length)out[group][id]=clean;
     }
   }

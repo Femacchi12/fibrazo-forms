@@ -153,7 +153,12 @@
     const content=policy.content||{};
     const form={...baseForm,name:policy.name||baseForm.name,description:policy.description??baseForm.description,
       sections:(baseForm.sections||[]).map(s=>{const x=content.sections?.[s.id]||{};return {...s,title:typeof x.title==="string"&&x.title.trim()?x.title:s.title,description:typeof x.description==="string"?x.description:s.description};}),
-      fields:baseForm.fields.map(f=>{const x=content.fields?.[f.key]||{};return {...f,label:typeof x.label==="string"&&x.label.trim()?x.label:f.label,help:typeof x.help==="string"?x.help:f.help};})};
+      fields:baseForm.fields.map(f=>{const x=content.fields?.[f.key]||{};const original=Array.isArray(f.options)?f.options:null;
+        const allowed=original&&["radio","checkbox","select"].includes(f.type)&&original.every(o=>typeof o==="string");
+        const ordered=allowed&&Array.isArray(x.options)?x.options.filter(o=>o&&original.includes(o.value)&&typeof o.label==="string"&&o.label.trim()):[];
+        const labels=Object.fromEntries(ordered.map(o=>[o.value,o.label]));
+        const options=ordered.length?[...new Set([...ordered.map(o=>o.value),...original])]:f.options;
+        return {...f,label:typeof x.label==="string"&&x.label.trim()?x.label:f.label,help:typeof x.help==="string"?x.help:f.help,options,optionLabels:labels};})};
     state.cancelGpsCapture?.();state.cancelGpsCapture=null;
     state.socialSchool=null;state.queuedCompletionId="";state.submissionQueued=false;state.form=form;window.FIBRAZO_ACTIVE_FORM_ID=form.id;state.policy=policy;state.sectionIndex=0;state.isTest=id==="IMPACTO_SOCIAL"?false:null;state.qaReference=null;state.territorialProgress=null;state.gps=null;state.photos=[];state.editId="";state.existingPhotoFields={};state.startedAt=Date.now();state.detectedCity="";state.citySource="";state.ispOptions=[];state.geoController?.abort();state.geoController=null;state.geoLookupId=0;state.geoLookupCancelled=false;state.locationBusy=false;state.gpsCapturePending=false;state.maxSectionReached=0;state.locationValidated=false;state.geoPromise=null;
     document.body.classList.add("form-mode");
@@ -894,7 +899,7 @@
   }
   function selectInput(field){
     const s=document.createElement("select");s.name=field.key;const first=document.createElement("option");first.value="";first.textContent="Seleccionar…";s.appendChild(first);
-    (field.options||[]).forEach(o=>{const x=document.createElement("option");x.value=o;x.textContent=o;s.appendChild(x);});
+    (field.options||[]).forEach(o=>{const x=document.createElement("option");x.value=o;x.textContent=Object.hasOwn(field.optionLabels||{},o)?field.optionLabels[o]:o;s.appendChild(x);});
     s.addEventListener("change",()=>{
       if(field.autoGeo&&s.dataset.geoWriting!=="1")s.dataset.geoManual="1";
       if(field.key==="estrato"&&s.dataset.qaAuto==="1"&&s.dataset.geoWriting!=="1"){
@@ -954,7 +959,7 @@
   }
   function choiceInput(field){
     const grid=document.createElement("div");grid.className="choice-grid";
-    (field.options||[]).forEach(o=>{const l=document.createElement("label");l.className="choice";const i=document.createElement("input");i.type=field.type;i.name=field.key;i.value=o;i.addEventListener("change",()=>{clearError(field.key);updateVisibility();if(state.form?.id==="IMPACTO_SOCIAL"&&["soc_gestion","soc_actualizacion_tipo","soc_1588036715"].includes(field.key))renderSection();});l.append(i,document.createTextNode(o));grid.appendChild(l);});return grid;
+    (field.options||[]).forEach(o=>{const l=document.createElement("label");l.className="choice";const i=document.createElement("input");i.type=field.type;i.name=field.key;i.value=o;i.addEventListener("change",()=>{clearError(field.key);updateVisibility();if(state.form?.id==="IMPACTO_SOCIAL"&&["soc_gestion","soc_actualizacion_tipo","soc_1588036715"].includes(field.key))renderSection();});l.append(i,document.createTextNode(Object.hasOwn(field.optionLabels||{},o)?field.optionLabels[o]:o));grid.appendChild(l);});return grid;
   }
   function showCoordinateModeChoice(value,btn){
     const box=value?.closest(".gps-box");if(!box||box.classList.contains("gps-executive")||box.querySelector(".coordinate-mode-choice"))return;
