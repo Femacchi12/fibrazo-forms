@@ -284,15 +284,35 @@
         editor.innerHTML='<summary><div><span>CONTENIDO</span><strong>Editar formulario</strong></div></summary><div class="compact-section-body"><label>Nombre visible<input data-content-name maxlength="160"></label><label>Descripción<textarea data-content-description maxlength="2000" rows="4"></textarea></label><button type="button" class="primary-button compact" data-content-publish>Publicar contenido</button><p role="status" data-content-status></p></div>';
         const name=editor.querySelector("[data-content-name]"),description=editor.querySelector("[data-content-description]"),button=editor.querySelector("[data-content-publish]"),note=editor.querySelector("[data-content-status]");
         name.value=f.name||window.FIBRAZO_FORMS[f.id].name;description.value=f.description??window.FIBRAZO_FORMS[f.id].description??"";
+        const base=window.FIBRAZO_FORMS[f.id],controls=[];
+        const addText=(host,group,id,key,title,original)=>{
+          const label=document.createElement("label"),input=document.createElement("textarea");label.textContent=title;input.rows=2;input.maxLength=2000;
+          input.value=f.content?.[group]?.[id]?.[key]??original??"";label.append(input);host.append(label);
+          controls.push({group,id,key,input,original:String(original??"")});
+        };
+        const structure=document.createElement("div");
+        for(const section of base.sections||[]){
+          const panel=document.createElement("details");panel.className="nested-config";
+          const summary=document.createElement("summary");summary.textContent=f.content?.sections?.[section.id]?.title||section.title;panel.append(summary);
+          addText(panel,"sections",section.id,"title","Título de sección",section.title);
+          addText(panel,"sections",section.id,"description","Descripción de sección",section.description);
+          for(const field of base.fields.filter(x=>x.section===section.id)){
+            const item=document.createElement("details");item.className="nested-config";const title=document.createElement("summary");title.textContent=f.content?.fields?.[field.key]?.label||field.label;item.append(title);
+            addText(item,"fields",field.key,"label","Pregunta",field.label);
+            addText(item,"fields",field.key,"help","Ayuda",field.help);panel.append(item);
+          }structure.append(panel);
+        }
+        button.before(structure);
+        const collectContent=()=>{const content={sections:{},fields:{}};for(const x of controls){if(x.input.value===x.original)continue;(content[x.group][x.id]??={})[x.key]=x.input.value;}return content;};
         button.addEventListener("click",async()=>{
           if(!name.value.trim()){note.textContent="Ingresa un nombre.";return;}
-          if(!window.confirm("¿Publicar el nombre y la descripción del formulario?"))return;
+          if(!window.confirm("¿Publicar el contenido visible del formulario?"))return;
           button.disabled=true;note.textContent="Guardando…";
           try{
-            const r=await fetch("/api/admin",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+await tok()},body:JSON.stringify({formId:f.id,contentAction:"publish",name:name.value,description:description.value})});
+            const r=await fetch("/api/admin",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+await tok()},body:JSON.stringify({formId:f.id,contentAction:"publish",name:name.value,description:description.value,content:collectContent()})});
             const j=await r.json();if(!r.ok)throw Error(j.error||"No se pudo publicar");
-            f.name=j.name;f.description=j.description;
-            if(window.FIBRAZO_FORM_POLICIES?.[f.id])Object.assign(window.FIBRAZO_FORM_POLICIES[f.id],{name:j.name,description:j.description});
+            f.name=j.name;f.description=j.description;f.content=j.content;
+            if(window.FIBRAZO_FORM_POLICIES?.[f.id])Object.assign(window.FIBRAZO_FORM_POLICIES[f.id],{name:j.name,description:j.description,content:j.content});
             card.querySelector(".admin-accordion-head h3").textContent=j.name;
             const liveCard=document.querySelector('.form-card[data-form-id="'+CSS.escape(f.id)+'"]');if(liveCard){const title=liveCard.querySelector("h3");if(title)title.textContent=j.name;const summary=liveCard.querySelector(".form-card-details-body p");if(summary)summary.textContent=j.description;}
             note.textContent="Publicado. Los cambios se cargarán en nuevas aperturas.";

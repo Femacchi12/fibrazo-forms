@@ -43,7 +43,7 @@ async function configurationRows(auth,index){
   if(!configurationFlight){
     const epoch=configurationEpoch;
     const task=(async()=>{
-      const r=await google.sheets({version:"v4",auth}).spreadsheets.values.batchGet({spreadsheetId:SHEET_ID,ranges:["FORMULARIOS!A2:AB","USUARIOS!A2:H","PERMISOS_FORMULARIO!A2:H"]});
+      const r=await google.sheets({version:"v4",auth}).spreadsheets.values.batchGet({spreadsheetId:SHEET_ID,ranges:["FORMULARIOS!A2:AC","USUARIOS!A2:H","PERMISOS_FORMULARIO!A2:H"]});
       const rows=[0,1,2].map(i=>r.data.valueRanges?.[i]?.values||[]);
       if(epoch===configurationEpoch)configuration={rows,expires:Date.now()+15000};
       return rows;
@@ -54,6 +54,9 @@ async function configurationRows(auth,index){
   return (await configurationFlight)[index];
 }
 
+function readContent(raw){
+  try{const value=JSON.parse(raw||"{}");return value&&typeof value==="object"&&!Array.isArray(value)?value:{};}catch(_){return {};}
+}
 async function loadForms(auth){
   const rows=await configurationRows(auth,0);
   return rows.filter(row=>row[0]).map((row,index)=>{
@@ -70,7 +73,7 @@ async function loadForms(auth){
       publicEnabled:boolAt(16,false),domainsEnabled:boolAt(17,legacyAccess==="DOMINIO"),emailsEnabled:boolAt(18,legacyAccess==="CORREOS"),
       introMessage:String(row[19]||"").slice(0,2000),completionMessage:String(row[20]||"").slice(0,2000),
       collectEmail:boolAt(21,true),shuffleQuestions:boolAt(22,false),showProgress:boolAt(23,true),allowMultipleResponses:boolAt(24,true),
-      databaseUrl:String(row[25]||""),createdBy:String(row[26]||""),createdAt:String(row[27]||"")
+      databaseUrl:String(row[25]||""),createdBy:String(row[26]||""),createdAt:String(row[27]||""),content:readContent(row[28])
     };
   });
 }
@@ -175,7 +178,7 @@ function runtimePolicy(form){
     publicEnabled:!!form.publicEnabled,introMessage:form.introMessage||"",completionMessage:form.completionMessage||"",
     collectEmail:!!form.collectEmail,shuffleQuestions:!!form.shuffleQuestions,showProgress:!!form.showProgress,
     allowMultipleResponses:!!form.allowMultipleResponses,rateLimit:form.rateLimit,maxPhotos:form.maxPhotos,maxPhotoMb:form.maxPhotoMb,
-    allowsGps:form.allowsGps,allowsPhotos:form.allowsPhotos
+    allowsGps:form.allowsGps,allowsPhotos:form.allowsPhotos,content:form.content||{}
   };
 }
 

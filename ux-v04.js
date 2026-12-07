@@ -150,7 +150,10 @@
     const baseForm=forms[id];if(!baseForm)return;
     if(!publicMode&&window.FIBRAZO_ACCESS&&window.FIBRAZO_ACCESS[id]===false)return;
     const policy=policyFor(id);
-    const form={...baseForm,name:policy.name||baseForm.name,description:policy.description??baseForm.description};
+    const content=policy.content||{};
+    const form={...baseForm,name:policy.name||baseForm.name,description:policy.description??baseForm.description,
+      sections:(baseForm.sections||[]).map(s=>{const x=content.sections?.[s.id]||{};return {...s,title:typeof x.title==="string"&&x.title.trim()?x.title:s.title,description:typeof x.description==="string"?x.description:s.description};}),
+      fields:baseForm.fields.map(f=>{const x=content.fields?.[f.key]||{};return {...f,label:typeof x.label==="string"&&x.label.trim()?x.label:f.label,help:typeof x.help==="string"?x.help:f.help};})};
     state.cancelGpsCapture?.();state.cancelGpsCapture=null;
     state.socialSchool=null;state.queuedCompletionId="";state.submissionQueued=false;state.form=form;window.FIBRAZO_ACTIVE_FORM_ID=form.id;state.policy=policy;state.sectionIndex=0;state.isTest=id==="IMPACTO_SOCIAL"?false:null;state.qaReference=null;state.territorialProgress=null;state.gps=null;state.photos=[];state.editId="";state.existingPhotoFields={};state.startedAt=Date.now();state.detectedCity="";state.citySource="";state.ispOptions=[];state.geoController?.abort();state.geoController=null;state.geoLookupId=0;state.geoLookupCancelled=false;state.locationBusy=false;state.gpsCapturePending=false;state.maxSectionReached=0;state.locationValidated=false;state.geoPromise=null;
     document.body.classList.add("form-mode");

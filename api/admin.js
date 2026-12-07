@@ -4,6 +4,22 @@ const {
   sanitizeForm,httpError,splitEmails,splitDomains,clampInt,clampNum,SHEET_ID
 }=require("./_core");
 
+function cleanContent(input){
+  if(!input||typeof input!=="object"||Array.isArray(input))throw httpError("INVALID_CONTENT",400);
+  const out={sections:{},fields:{}};
+  for(const [group,keys] of [["sections",["title","description"]],["fields",["label","help"]]]){
+    const entries=input[group]||{};
+    if(typeof entries!=="object"||Array.isArray(entries)||Object.keys(entries).length>250)throw httpError("INVALID_CONTENT",400);
+    for(const [id,entry] of Object.entries(entries)){
+      if(!/^[a-zA-Z0-9_-]{1,100}$/.test(id)||["__proto__","constructor","prototype"].includes(id)||!entry||typeof entry!=="object"||Array.isArray(entry))throw httpError("INVALID_CONTENT",400);
+      const clean={};
+      for(const key of keys){if(!Object.hasOwn(entry,key))continue;const v=entry[key];if(typeof v!=="string"||v.length>2000||(["title","label"].includes(key)&&!v.trim()))throw httpError("INVALID_CONTENT",400);clean[key]=v.trim();}
+      if(Object.keys(clean).length)out[group][id]=clean;
+    }
+  }
+  if(JSON.stringify(out).length>40000)throw httpError("CONTENT_TOO_LARGE",400);
+  return out;
+}
 const toBool=(value,fallback=false)=>{
   if(typeof value==="boolean")return value;
   if(value===undefined||value===null||value==="")return fallback;
@@ -179,14 +195,16 @@ module.exports=async(req,res)=>{
       if(!mayEdit)throw httpError("FORM_EDIT_REQUIRED",403);
       if(typeof body.name!=="string"||typeof body.description!=="string")throw httpError("INVALID_FORM_CONTENT",400);
       const name=body.name.trim(),description=body.description.trim();
+      const content=Object.hasOwn(body,"content")?cleanContent(body.content):form.content||{};
       if(!name||name.length>160||description.length>2000)throw httpError("INVALID_FORM_CONTENT",400);
       const sheets=google.sheets({version:"v4",auth});
       await sheets.spreadsheets.values.batchUpdate({spreadsheetId:SHEET_ID,requestBody:{valueInputOption:"RAW",data:[
         {range:`FORMULARIOS!B${form.row}:C${form.row}`,values:[[name,description]]},
+        {range:`FORMULARIOS!AC${form.row}`,values:[[JSON.stringify(content)]]},
         {range:`FORMULARIOS!O${form.row}:P${form.row}`,values:[[user.email,new Date().toISOString()]]}
       ]}});
       invalidateConfiguration();
-      return res.status(200).json({ok:true,name,description});
+      return res.status(200).json({ok:true,name,description,content});
     }
     const data=[];
     const now=new Date().toISOString();
