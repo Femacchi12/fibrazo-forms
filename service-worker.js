@@ -1,8 +1,8 @@
-const CACHE="fibrazo-forms-gf07-options-20261207";
+const CACHE="fibrazo-forms-lab-20261207";
 const SYNC_TAG="fibrazo-queue-v1";
 // Local, pinned SDK files avoid a CDN dependency during startup and worker wakeup.
 importScripts('/vendor/firebase-app-compat-12.19.0.js','/vendor/firebase-auth-compat-12.19.0.js','/firebase-config.js','/background-territory.js','/qa-stratum-policy.js','/offline-v04.js');
-const APP_SHELL=["/visual-neutral-final.css",
+const APP_SHELL=["/form-lab.js","/visual-neutral-final.css",
   "/executive-shell.js","/executive-shell.css","/dashboard-refresh.css","/ajustes-visuales-20261106.css",
   "/operator-navigation.js","/territorial-map.css",
   "/dashboard-chat.js","/dashboard-chat.css","/","/public","/styles.css","/brand-alignment.css","/executive-density.css","/forms-config.js","/app.js","/access-v03.js",

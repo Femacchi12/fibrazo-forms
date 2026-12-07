@@ -168,6 +168,35 @@ module.exports=async(req,res)=>{
     if(req.method!=="POST")return res.status(405).json({error:"Method not allowed"});
 
     const body=req.body||{};
+    // Private sandbox, never registered as an operational form or submission target.
+    if(body.labAction){
+      if(!caps.base)throw httpError("FORM_EDIT_REQUIRED",403);
+      const db=require("firebase-admin").firestore();
+      const ref=db.collection("growth_form_lab").doc("formulario_prueba");
+      if(body.labAction==="read"){
+        const snap=await ref.get();
+        return res.status(200).json({ok:true,lab:snap.exists?snap.data():null});
+      }
+      if(body.labAction!=="save")throw httpError("INVALID_LAB_ACTION",400);
+      const raw=body.lab;
+      if(!raw||!Array.isArray(raw.questions)||raw.questions.length>50)throw httpError("INVALID_LAB",400);
+      const ids=new Set();
+      const questions=raw.questions.map(q=>{
+        if(!q||typeof q.id!=="string"||!/^[a-zA-Z0-9_-]{1,80}$/.test(q.id)||ids.has(q.id)||typeof q.label!=="string"||!q.label.trim()||q.label.length>300||!["text","textarea","radio","checkbox","select"].includes(q.type))throw httpError("INVALID_LAB_QUESTION",400);
+        ids.add(q.id);
+        const options=Array.isArray(q.options)?q.options:[];
+        if(options.length>30||options.some(o=>typeof o!=="string"||!o.trim()||o.length>160))throw httpError("INVALID_LAB_OPTIONS",400);
+        return {id:q.id,label:q.label.trim(),type:q.type,required:!!q.required,options:[...new Set(options.map(o=>o.trim()))]};
+      });
+      const lab=await db.runTransaction(async tx=>{
+        const snap=await tx.get(ref),revision=snap.exists?Number(snap.data().revision||0):0;
+        if(Number(body.expectedRevision)!==revision)throw httpError("LAB_VERSION_CONFLICT",409);
+        const value={name:"Formulario prueba",questions,revision:revision+1,updatedBy:user.email,updatedAt:new Date().toISOString()};
+        tx.set(ref,value);return value;
+      });
+      return res.status(200).json({ok:true,lab});
+    }
+
     if(body.adminAction){
       if(!caps.canManageUsers)throw httpError("USER_ADMIN_REQUIRED",403);
       await mutateAdmin(auth,user.email,body);
