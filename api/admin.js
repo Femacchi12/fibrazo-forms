@@ -171,11 +171,17 @@ module.exports=async(req,res)=>{
     // Private sandbox, never registered as an operational form or submission target.
     if(body.labAction){
       if(!caps.base)throw httpError("FORM_EDIT_REQUIRED",403);
-      const db=require("firebase-admin").firestore();
-      const ref=db.collection("growth_form_lab").doc("formulario_prueba");
+      const sheets=google.sheets({version:"v4",auth});
+      const range="LAB_FORMULARIO_PRUEBA!A2:E";
+      const readLab=async()=>{
+        const r=await sheets.spreadsheets.values.get({spreadsheetId:SHEET_ID,range});
+        const rows=(r.data.values||[]).filter(row=>row[0]&&row[1]==="Formulario prueba");
+        if(!rows.length)return null;
+        const row=rows[rows.length-1];
+        return {revision:Number(row[0]),name:row[1],questions:JSON.parse(row[2]),updatedBy:row[3],updatedAt:row[4]};
+      };
       if(body.labAction==="read"){
-        const snap=await ref.get();
-        return res.status(200).json({ok:true,lab:snap.exists?snap.data():null});
+        return res.status(200).json({ok:true,lab:await readLab()});
       }
       if(body.labAction!=="save")throw httpError("INVALID_LAB_ACTION",400);
       const raw=body.lab;
@@ -188,12 +194,12 @@ module.exports=async(req,res)=>{
         if(options.length>30||options.some(o=>typeof o!=="string"||!o.trim()||o.length>160))throw httpError("INVALID_LAB_OPTIONS",400);
         return {id:q.id,label:q.label.trim(),type:q.type,required:!!q.required,options:[...new Set(options.map(o=>o.trim()))]};
       });
-      const lab=await db.runTransaction(async tx=>{
-        const snap=await tx.get(ref),revision=snap.exists?Number(snap.data().revision||0):0;
-        if(Number(body.expectedRevision)!==revision)throw httpError("LAB_VERSION_CONFLICT",409);
-        const value={name:"Formulario prueba",questions,revision:revision+1,updatedBy:user.email,updatedAt:new Date().toISOString()};
-        tx.set(ref,value);return value;
-      });
+      const previous=await readLab(),revision=previous?.revision||0;
+      if(Number(body.expectedRevision)!==revision)throw httpError("LAB_VERSION_CONFLICT",409);
+      const lab={name:"Formulario prueba",questions,revision:revision+1,updatedBy:user.email,updatedAt:new Date().toISOString()};
+      const serialized=JSON.stringify(questions);
+      if(serialized.length>40000)throw httpError("LAB_CONTENT_TOO_LARGE",400);
+      await sheets.spreadsheets.values.append({spreadsheetId:SHEET_ID,range:"LAB_FORMULARIO_PRUEBA!A:E",valueInputOption:"RAW",insertDataOption:"INSERT_ROWS",requestBody:{values:[[lab.revision,lab.name,serialized,lab.updatedBy,lab.updatedAt]]}});
       return res.status(200).json({ok:true,lab});
     }
 

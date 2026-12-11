@@ -28,7 +28,7 @@ window.FIBRAZO_FORM_LAB=({token})=>{
       panel.append(button("↑ Subir",()=>{if(i>0){[questions[i-1],questions[i]]=[questions[i],questions[i-1]];render();}}),button("↓ Bajar",()=>{if(i<questions.length-1){[questions[i+1],questions[i]]=[questions[i],questions[i+1]];render();}}),button("Quitar",()=>{questions.splice(i,1);render();}));editor.append(panel);
     });
     host.append(editor,button("Agregar pregunta",()=>{questions.push({id:crypto.randomUUID(),label:"Nueva pregunta",type:"text",required:false,options:[]});render();}));
-    const save=button("Guardar formulario prueba",async()=>{save.disabled=true;try{const lab=await request("save",{lab:{questions},expectedRevision:revision});revision=lab.revision;questions=lab.questions;render();}catch(e){notice.textContent="No guardado: "+e.message;}finally{save.disabled=false;}});
+    const save=button("Guardar formulario prueba",async()=>{save.disabled=true;try{const lab=await request("save",{lab:{questions},expectedRevision:revision});revision=lab.revision;questions=lab.questions;render();}catch(e){notice.textContent=e.message==="LAB_VERSION_CONFLICT"?"Hay una versión más reciente. Copia tus cambios antes de recargar.":"No guardado: "+e.message;}finally{save.disabled=false;}});
     host.append(save,preview);drawPreview();
   }
   root.querySelector("[data-open]").onclick=async()=>{host.hidden=false;if(loaded)return;host.textContent="Cargando…";try{const lab=await request("read");revision=lab?.revision||0;questions=lab?.questions||[{id:"q1",label:"Pregunta de prueba",type:"radio",required:false,options:["Sí","No"]}];loaded=true;render();}catch(e){host.textContent="No se pudo cargar: "+e.message;}};
