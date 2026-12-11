@@ -175,7 +175,7 @@ module.exports=async(req,res)=>{
       const range="LAB_FORMULARIO_PRUEBA!A2:E";
       const readLab=async()=>{
         const r=await sheets.spreadsheets.values.get({spreadsheetId:SHEET_ID,range});
-        const rows=(r.data.values||[]).filter(row=>row[0]&&row[1]==="Formulario prueba");
+        const rows=(r.data.values||[]).filter(row=>row[0]&&row[1]);
         if(!rows.length)return null;
         const row=rows[rows.length-1];
         return {revision:Number(row[0]),name:row[1],questions:JSON.parse(row[2]),updatedBy:row[3],updatedAt:row[4]};
@@ -186,6 +186,8 @@ module.exports=async(req,res)=>{
       if(body.labAction!=="save")throw httpError("INVALID_LAB_ACTION",400);
       const raw=body.lab;
       if(!raw||!Array.isArray(raw.questions)||raw.questions.length>50)throw httpError("INVALID_LAB",400);
+      const name=typeof raw.name==="string"?raw.name.trim():"Formulario prueba";
+      if(!name||name.length>160)throw httpError("INVALID_LAB_NAME",400);
       const ids=new Set();
       const questions=raw.questions.map(q=>{
         if(!q||typeof q.id!=="string"||!/^[a-zA-Z0-9_-]{1,80}$/.test(q.id)||ids.has(q.id)||typeof q.label!=="string"||!q.label.trim()||q.label.length>300||!["text","textarea","radio","checkbox","select"].includes(q.type))throw httpError("INVALID_LAB_QUESTION",400);
@@ -196,7 +198,7 @@ module.exports=async(req,res)=>{
       });
       const previous=await readLab(),revision=previous?.revision||0;
       if(Number(body.expectedRevision)!==revision)throw httpError("LAB_VERSION_CONFLICT",409);
-      const lab={name:"Formulario prueba",questions,revision:revision+1,updatedBy:user.email,updatedAt:new Date().toISOString()};
+      const lab={name,questions,revision:revision+1,updatedBy:user.email,updatedAt:new Date().toISOString()};
       const serialized=JSON.stringify(questions);
       if(serialized.length>40000)throw httpError("LAB_CONTENT_TOO_LARGE",400);
       await sheets.spreadsheets.values.append({spreadsheetId:SHEET_ID,range:"LAB_FORMULARIO_PRUEBA!A:E",valueInputOption:"RAW",insertDataOption:"INSERT_ROWS",requestBody:{values:[[lab.revision,lab.name,serialized,lab.updatedBy,lab.updatedAt]]}});

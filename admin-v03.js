@@ -215,10 +215,13 @@
   }
 
   function renderForms(){
+    const previousLab=host.querySelector(":scope > .fz-lab");
+    const reuseLab=adminMeta.baseAdmin&&previousLab&&previousLab.dataset.owner===String(current()?.uid||current()?.email||"");
+    if(reuseLab)previousLab.remove();
     host.innerHTML=
       '<details class="admin-status-group active-group" open><summary><div><span>FORMULARIOS</span><strong>Activos</strong></div><b data-active-count></b></summary><div class="admin-status-list" data-active-list></div></details>'+
       '<details class="admin-status-group inactive-group"><summary><div><span>FORMULARIOS</span><strong>Inactivos</strong></div><b data-inactive-count></b></summary><div class="admin-status-list" data-inactive-list></div></details>';
-    if(adminMeta.baseAdmin&&window.FIBRAZO_FORM_LAB)host.prepend(window.FIBRAZO_FORM_LAB({token:tok}));
+    if(adminMeta.baseAdmin&&window.FIBRAZO_FORM_LAB){const lab=reuseLab?previousLab:window.FIBRAZO_FORM_LAB({token:tok});lab.dataset.owner=String(current()?.uid||current()?.email||"");host.prepend(lab);}
     const activeList=host.querySelector("[data-active-list]");
     const inactiveList=host.querySelector("[data-inactive-list]");
     const activeItems=items.filter(f=>String(f.status).toLowerCase()==="activo");
