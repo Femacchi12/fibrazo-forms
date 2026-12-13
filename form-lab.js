@@ -1,4 +1,4 @@
-window.FIBRAZO_FORM_LAB=({token})=>{
+window.FIBRAZO_FORM_LAB=({token,standalone=false})=>{
   const root=document.createElement("section");root.className="admin-form-card fz-lab";
   root.innerHTML='<div class="lab-heading"><div><span class="lab-kicker">LABORATORIO PRIVADO</span><h3>Formulario prueba</h3><p>No envía respuestas ni afecta indicadores.</p></div><button type="button" class="lab-primary" data-open>Editar formulario prueba</button></div><div data-editor hidden></div>';
   const host=root.querySelector("[data-editor]"),open=root.querySelector("[data-open]");
@@ -62,5 +62,29 @@ window.FIBRAZO_FORM_LAB=({token})=>{
     try{const lab=await request("read");revision=lab?.revision||0;name=lab?.name||"Formulario prueba";questions=lab?.questions||[{id:"q1",label:"Pregunta de prueba",type:"radio",required:false,options:["Sí","No"]}];loaded=true;render();}
     catch(e){host.textContent="No se pudo cargar: "+e.message;}finally{loading=false;open.disabled=false;}
   });
+  if(standalone){open.hidden=true;root.classList.remove("admin-form-card");root.classList.add("lab-standalone");queueMicrotask(()=>open.click());}
+  root.hasUnsavedChanges=()=>dirty||saving;
+  root.isSaving=()=>saving;
   return root;
 };
+
+(()=>{
+  const dialog=document.getElementById("formBuilderDialog"),host=document.getElementById("formBuilderHost"),close=document.getElementById("closeFormBuilder");
+  if(!dialog||!host||!close)return;
+  let owner="",lab=null;
+  const user=()=>window.firebase?.auth?.().currentUser;
+  const allowed=()=>{const u=user(),m=window.FIBRAZO_ACCESS_META;return !!(u&&m?.baseAdmin&&m?.canCreateForms&&String(u.email||"").toLowerCase()===String(m.email||"").toLowerCase());};
+  function clear(){if(dialog.open)dialog.close();host.replaceChildren();lab=null;owner="";}
+  function requestClose(){if(lab?.isSaving?.())return;if(lab?.hasUnsavedChanges?.()&&!window.confirm("Hay cambios sin guardar. ¿Volver al catálogo? El borrador seguirá abierto durante esta sesión."))return;dialog.close();}
+  close.addEventListener("click",requestClose);
+  dialog.addEventListener("cancel",e=>{e.preventDefault();requestClose();});
+  window.FIBRAZO_OPEN_BUILDER=()=>{
+    if(!allowed())return;
+    const u=user(),id=String(u.uid||u.email);
+    if(owner!==id){clear();owner=id;}
+    if(!lab){lab=window.FIBRAZO_FORM_LAB({standalone:true,token:async()=>{if(!allowed()||String(user()?.uid||user()?.email)!==owner)throw Error("AUTH_REQUIRED");return user().getIdToken();}});host.append(lab);}
+    if(!dialog.open)dialog.showModal();
+  };
+  window.addEventListener("fibrazo:access-ready",()=>{if(!allowed()||(owner&&String(user()?.uid||user()?.email)!==owner))clear();});
+  window.firebase?.auth?.().onAuthStateChanged(u=>{if(!u||(owner&&String(u.uid||u.email)!==owner))clear();});
+})();
