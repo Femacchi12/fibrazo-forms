@@ -105,3 +105,7 @@ html body #formsView #formCards .form-create-card .form-builder-launch{backgroun
 html body #formsView #formCards .form-create-hint{grid-column:1/-1;margin:4px 0;font-size:12px;color:#BDBDBD}
 html body #formBuilderDialog .lab-standalone .lab-heading h3{font-size:20px!important}
 @media(max-width:600px){html body #formBuilderShell{padding:14px 10px 24px}}
+
+html body #formsView #formCards .form-create-section{grid-column:1/-1;width:100%;margin-top:20px;padding-top:16px;border-top:1px solid #454545}
+html body #formBuilderDialog .lab-footer-status{padding:10px 12px;border-left:3px solid #00E69A;background:#1C1C1C!important}
+html body #formBuilderDialog .lab-image-gallery{display:flex;flex-wrap:wrap;gap:8px}html body #formBuilderDialog .lab-image-gallery img{width:100px;height:100px;object-fit:cover;border-radius:8px}

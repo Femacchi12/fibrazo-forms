@@ -2,33 +2,53 @@ window.FIBRAZO_FORM_LAB=({token,standalone=false})=>{
   const root=document.createElement("section");root.className="admin-form-card fz-lab";
   root.innerHTML='<div class="lab-heading"><div><span class="lab-kicker">LABORATORIO PRIVADO</span><h3>Formulario prueba</h3><p>No envía respuestas ni afecta indicadores.</p></div><button type="button" class="lab-primary" data-open>Editar formulario prueba</button></div><div data-editor hidden></div>';
   const host=root.querySelector("[data-editor]"),open=root.querySelector("[data-open]");
-  let revision=0,name="Formulario prueba",questions=[],loaded=false,loading=false,dirty=false,saving=false;
-  const types={text:"Texto corto",textarea:"Texto largo",radio:"Selección única",checkbox:"Selección múltiple",select:"Lista desplegable"};
+  let revision=0,name="Formulario prueba",sections=[{id:"s1",title:"Sección 1",next:""}],questions=[],loaded=false,loading=false,dirty=false,saving=false;
+  const types={text:"Texto corto",textarea:"Texto largo",radio:"Selección única",checkbox:"Selección múltiple",select:"Lista desplegable",image:"Carga de imágenes"};
   const choiceType=t=>["radio","checkbox","select"].includes(t);
+  const routeType=t=>["radio","select"].includes(t);
+  const normalize=lab=>{sections=lab?.sections?.length?lab.sections:[{id:"s1",title:"Sección 1",next:""}];questions=(lab?.questions||[{id:"q1",label:"Pregunta de prueba",type:"radio",required:false,options:["Sí","No"]}]).map(q=>({...q,sectionId:sections.some(s=>s.id===q.sectionId)?q.sectionId:sections[0].id,routes:q.routes||[]}));};
+  let previewIndex=0,answers=Object.create(null);
+  function normalizeRoutes(){for(const [i,s] of sections.entries())if(s.next&&s.next!=="end"&&sections.findIndex(x=>x.id===s.next)<=i)s.next="";for(const q of questions){const i=sections.findIndex(s=>s.id===q.sectionId);q.routes=(q.routes||[]).filter(r=>routeType(q.type)&&q.options.includes(r.option)&&(r.target==="end"||sections.findIndex(s=>s.id===r.target)>i));}}
+  function targetOptions(select,source){for(const s of [{id:"",title:"Siguiente sección"},...sections.slice(source+1),{id:"end",title:"Finalizar formulario"}]){const o=el("option",s.title);o.value=s.id;select.append(o);}}
   const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!=null)x.textContent=text;if(cls)x.className=cls;return x;};
   const button=(text,fn,cls="lab-secondary")=>{const b=el("button",text,cls);b.type="button";b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();if(!saving)fn();});return b;};
   const request=async(action,extra={})=>{const r=await fetch("/api/admin",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+await token()},body:JSON.stringify({labAction:action,...extra})});const j=await r.json();if(!r.ok)throw Error(j.error||"Error del laboratorio");return j.lab;};
   function render(message=""){
     host.replaceChildren();host.className="lab-editor";
     const notice=el("p","","lab-status");notice.setAttribute("role","status");
-    const status=msg=>{notice.textContent=msg||("Versión "+revision+" · "+(dirty?"Cambios sin guardar":"Sin cambios pendientes"));};
+    const footerStatus=el("p","","lab-status lab-footer-status");footerStatus.setAttribute("role","status");
+    const status=msg=>{const text=msg||("Versión "+revision+" · "+(dirty?"Cambios sin guardar":"Sin cambios pendientes"));notice.textContent=text;footerStatus.textContent=text;};
     status(message);host.append(notice);
     const information=el("section",null,"lab-panel");information.append(el("h4","1. Información general"));
     const editor=el("section",null,"lab-question-list"),preview=el("section",null,"lab-preview lab-panel");
     function mark(){dirty=true;status();drawPreview();}
     function field(title,control,fn,help){const l=el("label",null,"lab-field");l.append(el("span",title),control);if(help)l.append(el("small",help));control.addEventListener("input",()=>{fn();mark();});return l;}
     const formTitle=el("input");formTitle.type="text";formTitle.value=name;formTitle.maxLength=160;information.append(field("Título del formulario",formTitle,()=>name=formTitle.value));
-    host.append(information,el("h4","2. Preguntas del formulario","lab-section-title"),editor);
+    host.append(information);
+    const sectionPanel=el("section",null,"lab-panel");sectionPanel.append(el("h4","2. Secciones del formulario"));
+    sections.forEach((s,i)=>{const title=el("input");title.value=s.title;title.maxLength=160;const row=el("div",null,"lab-panel");row.append(field("Sección "+(i+1),title,()=>s.title=title.value));
+      title.addEventListener("change",()=>{if(s.title.trim())render();});
+      const next=el("select");targetOptions(next,i);next.value=s.next||"";row.append(field("Al terminar esta sección",next,()=>s.next=next.value));
+      if(sections.length>1)row.append(button("Quitar sección",()=>{if(questions.some(q=>q.sectionId===s.id)){status("Mueve primero las preguntas de esta sección.");return;}if(!window.confirm("¿Quitar esta sección y sus rutas de llegada?"))return;sections.splice(i,1);normalizeRoutes();previewIndex=0;dirty=true;render();},"lab-remove"));
+      sectionPanel.append(row);});
+    sectionPanel.append(button("+ Agregar sección",()=>{if(sections.length>=20){status("Máximo 20 secciones.");return;}sections.push({id:crypto.randomUUID(),title:"Sección "+(sections.length+1),next:""});dirty=true;render();}));
+    host.append(sectionPanel,el("h4","3. Preguntas del formulario","lab-section-title"),editor);
     function drawPreview(){
-      preview.replaceChildren(el("span","3. VISTA PREVIA","lab-kicker"),el("h3",name.trim()||"Sin título"));
-      if(!questions.length)preview.append(el("p","Agrega una pregunta para ver cómo se mostrará."));
-      for(const q of questions){
-        const card=el("div",null,"lab-preview-question"),title=el("div",null,"lab-preview-label");title.append(el("span","•","lab-dot"),el("span",q.label.trim()||"Pregunta sin título"));if(q.required)title.append(el("span","*","lab-required"));card.append(title);
-        if(q.type==="radio"||q.type==="checkbox"){const choices=el("div",null,"lab-choices");for(const o of q.options){const label=el("label",null,"lab-choice");const i=el("input");i.type=q.type;i.name="lab-preview-"+q.id;label.append(i,el("span",o));choices.append(label);}card.append(choices);}
-        else if(q.type==="select"){const s=el("select");const placeholder=el("option","Seleccionar…");placeholder.value="";s.append(placeholder);for(const o of q.options)s.append(el("option",o));card.append(s);}
-        else {const i=el(q.type==="textarea"?"textarea":"input");i.placeholder="Escribe tu respuesta";if(q.type==="textarea")i.rows=3;else i.type="text";card.append(i);}
+      preview.replaceChildren(el("span","4. VISTA PREVIA","lab-kicker"),el("h3",name.trim()||"Sin título"));
+      if(previewIndex>=sections.length){preview.append(el("p","Fin de la prueba. No se registraron respuestas."),button("Reiniciar prueba",()=>{previewIndex=0;answers=Object.create(null);drawPreview();}));return;}
+      const section=sections[previewIndex];preview.append(el("h4","Sección "+(previewIndex+1)+" de "+sections.length+" · "+section.title));
+      const visible=questions.filter(q=>q.sectionId===section.id);
+      if(!visible.length)preview.append(el("p","Esta sección no tiene preguntas."));
+      const validators=[];
+      for(const q of visible){
+        const card=el("div",null,"lab-preview-question"),title=el("div",null,"lab-preview-label");card.append(el("span","Pregunta "+(questions.indexOf(q)+1),"lab-kicker"));title.append(el("span","•","lab-dot"),el("span",q.label.trim()||"Pregunta sin título"));if(q.required)title.append(el("span","*","lab-required"));card.append(title);
+        if(q.type==="radio"||q.type==="checkbox"){const choices=el("div",null,"lab-choices");for(const o of q.options){const label=el("label",null,"lab-choice");const i=el("input");i.type=q.type;i.name="lab-preview-"+q.id;i.value=o;i.checked=q.type==="radio"?answers[q.id]===o:(Array.isArray(answers[q.id])&&answers[q.id].includes(o));i.onchange=()=>{answers[q.id]=q.type==="radio"?o:[...choices.querySelectorAll("input:checked")].map(x=>x.value);};label.append(i,el("span",o));choices.append(label);}validators.push(()=>!q.required||!!choices.querySelector("input:checked"));card.append(choices);}
+        else if(q.type==="select"){const s=el("select");const placeholder=el("option","Seleccionar…");placeholder.value="";s.append(placeholder);for(const o of q.options)s.append(el("option",o));s.value=answers[q.id]||"";s.onchange=()=>answers[q.id]=s.value;validators.push(()=>!q.required||!!s.value);card.append(s);}
+        else if(q.type==="image"){const i=el("input");i.type="file";i.accept="image/png,image/jpeg,image/webp";i.multiple=true;const gallery=el("div",null,"lab-image-gallery"),hint=el("small","Vista previa local: hasta 6 imágenes JPG, PNG o WebP de 5 MB. No se envían ni guardan.");let valid=false;i.onchange=()=>{gallery.replaceChildren();const files=[...i.files];valid=files.length>0&&files.length<=6&&files.every(f=>["image/png","image/jpeg","image/webp"].includes(f.type)&&f.size<=5*1024*1024);if(!valid){hint.textContent="Selecciona hasta 6 imágenes válidas de máximo 5 MB.";return;}hint.textContent=files.length+" imagen(es) seleccionada(s) · solo prueba local.";for(const file of files){const img=el("img");img.alt=file.name;const url=URL.createObjectURL(file);img.onload=img.onerror=()=>URL.revokeObjectURL(url);img.src=url;gallery.append(img);}};validators.push(()=>q.required?valid:!i.files.length||valid);card.append(i,hint,gallery);}
+        else {const i=el(q.type==="textarea"?"textarea":"input");i.placeholder="Escribe tu respuesta";if(q.type==="textarea")i.rows=3;else i.type="text";i.value=typeof answers[q.id]==="string"?answers[q.id]:"";i.oninput=()=>answers[q.id]=i.value;validators.push(()=>!q.required||!!i.value.trim());card.append(i);}
         preview.append(card);
       }
+      const nav=el("div",null,"lab-actions"),feedback=el("p");nav.append(button("Reiniciar prueba",()=>{previewIndex=0;answers=Object.create(null);drawPreview();}),button("Continuar →",()=>{if(validators.some(fn=>!fn())){feedback.textContent="Completa las preguntas obligatorias y revisa los archivos.";return;}const route=visible.flatMap(q=>(q.routes||[]).filter(r=>r.option===answers[q.id]))[0];const target=route?.target||section.next||"";previewIndex=target==="end"?sections.length:target?sections.findIndex(s=>s.id===target):previewIndex+1;drawPreview();},"lab-primary"));preview.append(nav,feedback);
     }
     questions.forEach((q,i)=>{
       const panel=el("article",null,"lab-panel lab-question"),heading=el("div",null,"lab-question-head");
@@ -37,7 +57,11 @@ window.FIBRAZO_FORM_LAB=({token,standalone=false})=>{
       const type=el("select");for(const [key,label] of Object.entries(types)){const o=el("option",label);o.value=key;type.append(o);}type.value=q.type;
       const typeField=field("Tipo de respuesta",type,()=>{q.type=type.value;heading.lastElementChild.textContent=types[q.type];optionsField.hidden=!choiceType(q.type);},"Selecciona cómo responderá el usuario.");
       panel.append(typeField);
+      const sectionSelect=el("select");for(const s of sections){const o=el("option",s.title);o.value=s.id;sectionSelect.append(o);}sectionSelect.value=q.sectionId;panel.append(field("Sección de la pregunta",sectionSelect,()=>{q.sectionId=sectionSelect.value;normalizeRoutes();dirty=true;render();}));
       const opts=el("textarea");opts.rows=3;opts.value=q.options.join("\n");const optionsField=field("Opciones de respuesta",opts,()=>q.options=opts.value.split("\n").map(x=>x.trim()).filter(Boolean),"Una opción por línea.");optionsField.hidden=!choiceType(q.type);panel.append(optionsField);
+      const routePanel=el("div",null,"lab-panel");routePanel.hidden=!routeType(q.type);routePanel.append(el("h4","Ir a sección según respuesta"),el("small","La primera regla coincidente de la sección determina el destino. Solo se permiten secciones posteriores."));
+      function drawRoutes(){routePanel.querySelectorAll(".lab-route-row").forEach(x=>x.remove());routePanel.hidden=!routeType(q.type);const source=sections.findIndex(s=>s.id===q.sectionId);for(const option of q.options){const row=el("div",null,"lab-route-row"),target=el("select");targetOptions(target,source);target.options[0].textContent="Usar destino de la sección";target.value=q.routes.find(r=>r.option===option)?.target||"";row.append(field(option,target,()=>{q.routes=q.routes.filter(r=>r.option!==option);if(target.value)q.routes.push({option,target:target.value});}));routePanel.append(row);}}
+      drawRoutes();type.addEventListener("change",()=>{delete answers[q.id];normalizeRoutes();drawRoutes();drawPreview();});opts.addEventListener("input",()=>{delete answers[q.id];normalizeRoutes();drawRoutes();drawPreview();});panel.append(routePanel);
       const required=el("input");required.type="checkbox";required.checked=q.required;const req=el("label",null,"lab-check");req.append(required,el("span","Pregunta obligatoria"));required.addEventListener("change",()=>{q.required=required.checked;mark();});panel.append(req);
       const actions=el("div",null,"lab-actions");
       const up=button("↑ Subir",()=>{if(i>0){[questions[i-1],questions[i]]=[questions[i],questions[i-1]];dirty=true;render();}});up.disabled=i===0;
@@ -47,19 +71,20 @@ window.FIBRAZO_FORM_LAB=({token,standalone=false})=>{
     if(!questions.length)editor.append(el("p","Todavía no hay preguntas."));
     host.append(preview);drawPreview();
     const footer=el("div",null,"lab-footer");
-    const add=button("+ Agregar pregunta",()=>{if(questions.length>=50){status("Máximo 50 preguntas.");return;}questions.push({id:crypto.randomUUID(),label:"Nueva pregunta",type:"text",required:false,options:[]});dirty=true;render();host.querySelector(".lab-question:last-child input")?.focus();});
+    const add=button("+ Agregar pregunta",()=>{if(questions.length>=50){status("Máximo 50 preguntas.");return;}questions.push({id:crypto.randomUUID(),label:"Nueva pregunta",type:"text",required:false,options:[],sectionId:sections[0].id,routes:[]});dirty=true;render();host.querySelector(".lab-question:last-child input")?.focus();});
     const save=button("Guardar formulario de prueba",async()=>{
-      if(!name.trim()||questions.some(q=>!q.label.trim()||(choiceType(q.type)&&!q.options.length))){status("Completa el título, las preguntas y las opciones antes de guardar.");return;}
+      if(!dirty){status("Sin cambios pendientes · Versión "+revision);return;}
+      if(!name.trim()||sections.some(s=>!s.title.trim())||questions.some(q=>!q.label.trim()||(choiceType(q.type)&&!q.options.length))){status("Completa el título, las preguntas y las opciones antes de guardar.");return;}
       saving=true;save.disabled=add.disabled=true;const controls=[...host.querySelectorAll("input,textarea,select,button")].filter(x=>!x.disabled);controls.forEach(x=>x.disabled=true);status("Guardando configuración…");
-      try{const lab=await request("save",{lab:{name,questions},expectedRevision:revision});revision=lab.revision;name=lab.name;questions=lab.questions;dirty=false;render("Guardado correctamente · Versión "+revision);}
+      try{const lab=await request("save",{lab:{name,sections,questions},expectedRevision:revision});revision=lab.revision;name=lab.name;normalize(lab);dirty=false;render("Guardado correctamente · Versión "+revision);}
       catch(e){status(e.message==="LAB_VERSION_CONFLICT"?"Hay una versión más reciente. Copia tus cambios antes de recargar.":"No guardado: "+e.message);}
       finally{saving=false;save.disabled=add.disabled=false;controls.forEach(x=>x.disabled=false);}
     },"lab-primary");
-    footer.append(add,save);host.append(footer);const bottom=el("p","Los cambios se conservan al guardar. La vista previa no registra respuestas.","lab-hint");host.append(bottom);
+    footer.append(add,save);host.append(footer,footerStatus);const bottom=el("p","Los cambios se conservan al guardar. La vista previa no registra respuestas.","lab-hint");host.append(bottom);
   }
   open.addEventListener("click",async e=>{
     e.preventDefault();e.stopPropagation();if(loading||saving)return;host.hidden=false;if(loaded){host.scrollIntoView({block:"nearest"});return;}loading=true;open.disabled=true;host.textContent="Cargando…";
-    try{const lab=await request("read");revision=lab?.revision||0;name=lab?.name||"Formulario prueba";questions=lab?.questions||[{id:"q1",label:"Pregunta de prueba",type:"radio",required:false,options:["Sí","No"]}];loaded=true;render();}
+    try{const lab=await request("read");revision=lab?.revision||0;name=lab?.name||"Formulario prueba";normalize(lab);loaded=true;render();}
     catch(e){host.textContent="No se pudo cargar: "+e.message;}finally{loading=false;open.disabled=false;}
   });
   if(standalone){open.hidden=true;root.classList.remove("admin-form-card");root.classList.add("lab-standalone");queueMicrotask(()=>open.click());}

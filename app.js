@@ -524,7 +524,7 @@ if(location.pathname==="/"&&new URLSearchParams(location.search).get("view")==="
       const create=document.createElement("article");create.className="form-card form-create-card";
       create.innerHTML='<h3 class="form-card-title">＋ Crear formulario</h3><button type="button" class="form-builder-launch">Crear formulario →</button><p class="form-create-hint">Diseña y prueba un formulario en un espacio independiente.</p>';
       create.querySelector("button").addEventListener("click",()=>window.FIBRAZO_OPEN_BUILDER?.());
-      host.prepend(create);
+      const area=document.createElement("section");area.className="form-create-section";area.innerHTML='<div class="section-title form-picker-title"><div><span>Crea tu formulario</span></div></div>';area.append(create);host.append(area);
     }
     fetch("/api/estudio-opinion?config=1",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("STATUS_UNAVAILABLE");return r.json();}).then(data=>{
       if(!opinion.isConnected)return;const badge=opinion.querySelector("[data-opinion-status]");

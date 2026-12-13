@@ -178,7 +178,7 @@ module.exports=async(req,res)=>{
         const rows=(r.data.values||[]).filter(row=>row[0]&&row[1]);
         if(!rows.length)return null;
         const row=rows[rows.length-1];
-        return {revision:Number(row[0]),name:row[1],questions:JSON.parse(row[2]),updatedBy:row[3],updatedAt:row[4]};
+        return {revision:Number(row[0]),name:row[1],...(()=>{const data=JSON.parse(row[2]);return Array.isArray(data)?{sections:[{id:"s1",title:"Sección 1",next:""}],questions:data.map(q=>({...q,sectionId:"s1",routes:[]}))}:data;})(),updatedBy:row[3],updatedAt:row[4]};
       };
       if(body.labAction==="read"){
         return res.status(200).json({ok:true,lab:await readLab()});
@@ -188,18 +188,38 @@ module.exports=async(req,res)=>{
       if(!raw||!Array.isArray(raw.questions)||raw.questions.length>50)throw httpError("INVALID_LAB",400);
       const name=typeof raw.name==="string"?raw.name.trim():"Formulario prueba";
       if(!name||name.length>160)throw httpError("INVALID_LAB_NAME",400);
+      const sections=raw.sections||[{id:"s1",title:"Sección 1",next:""}];
+      if(!Array.isArray(sections)||!sections.length||sections.length>20)throw httpError("INVALID_LAB_SECTIONS",400);
+      const sectionIds=new Set();
+      const cleanSections=sections.map(s=>{if(!s||typeof s.id!=="string"||!/^[a-zA-Z0-9_-]{1,80}$/.test(s.id)||s.id==="end"||sectionIds.has(s.id)||typeof s.title!=="string"||!s.title.trim()||s.title.length>160)throw httpError("INVALID_LAB_SECTION",400);sectionIds.add(s.id);return {id:s.id,title:s.title.trim(),next:s.next||""};});
+      for(const [i,s] of cleanSections.entries())if(s.next&&s.next!=="end"&&cleanSections.findIndex(x=>x.id===s.next)<=i)throw httpError("INVALID_LAB_ROUTE",400);
       const ids=new Set();
       const questions=raw.questions.map(q=>{
-        if(!q||typeof q.id!=="string"||!/^[a-zA-Z0-9_-]{1,80}$/.test(q.id)||ids.has(q.id)||typeof q.label!=="string"||!q.label.trim()||q.label.length>300||!["text","textarea","radio","checkbox","select"].includes(q.type))throw httpError("INVALID_LAB_QUESTION",400);
+        if(!q||typeof q.id!=="string"||!/^[a-zA-Z0-9_-]{1,80}$/.test(q.id)||ids.has(q.id)||typeof q.label!=="string"||!q.label.trim()||q.label.length>300||!["text","textarea","radio","checkbox","select","image"].includes(q.type))throw httpError("INVALID_LAB_QUESTION",400);
         ids.add(q.id);
         const options=Array.isArray(q.options)?q.options:[];
         if(options.length>30||options.some(o=>typeof o!=="string"||!o.trim()||o.length>160))throw httpError("INVALID_LAB_OPTIONS",400);
-        return {id:q.id,label:q.label.trim(),type:q.type,required:!!q.required,options:[...new Set(options.map(o=>o.trim()))]};
+        const sectionId=q.sectionId||cleanSections[0].id;
+        if(!sectionIds.has(sectionId))throw httpError("INVALID_LAB_SECTION",400);
+        const sourceIndex=cleanSections.findIndex(s=>s.id===sectionId);
+        const cleanOptions=[...new Set(options.map(o=>o.trim()))];
+        if(["radio","checkbox","select"].includes(q.type)&&!cleanOptions.length)throw httpError("INVALID_LAB_OPTIONS",400);
+        const routes=[];
+        if(["radio","select"].includes(q.type)){
+          if(q.routes!==undefined&&!Array.isArray(q.routes))throw httpError("INVALID_LAB_ROUTE",400);
+          const seen=new Set();
+          for(const route of q.routes||[]){
+            if(!route||!cleanOptions.includes(route.option)||seen.has(route.option))throw httpError("INVALID_LAB_ROUTE",400);
+            if(route.target!=="end"&&cleanSections.findIndex(s=>s.id===route.target)<=sourceIndex)throw httpError("INVALID_LAB_ROUTE",400);
+            seen.add(route.option);routes.push({option:route.option,target:route.target});
+          }
+        }
+        return {id:q.id,label:q.label.trim(),type:q.type,required:!!q.required,options:cleanOptions,sectionId,routes};
       });
       const previous=await readLab(),revision=previous?.revision||0;
       if(Number(body.expectedRevision)!==revision)throw httpError("LAB_VERSION_CONFLICT",409);
-      const lab={name,questions,revision:revision+1,updatedBy:user.email,updatedAt:new Date().toISOString()};
-      const serialized=JSON.stringify(questions);
+      const lab={name,sections:cleanSections,questions,revision:revision+1,updatedBy:user.email,updatedAt:new Date().toISOString()};
+      const serialized=JSON.stringify({sections:cleanSections,questions});
       if(serialized.length>40000)throw httpError("LAB_CONTENT_TOO_LARGE",400);
       await sheets.spreadsheets.values.append({spreadsheetId:SHEET_ID,range:"LAB_FORMULARIO_PRUEBA!A:E",valueInputOption:"RAW",insertDataOption:"INSERT_ROWS",requestBody:{values:[[lab.revision,lab.name,serialized,lab.updatedBy,lab.updatedAt]]}});
       return res.status(200).json({ok:true,lab});
