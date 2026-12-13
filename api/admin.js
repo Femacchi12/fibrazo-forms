@@ -195,7 +195,7 @@ module.exports=async(req,res)=>{
       for(const [i,s] of cleanSections.entries())if(s.next&&s.next!=="end"&&cleanSections.findIndex(x=>x.id===s.next)<=i)throw httpError("INVALID_LAB_ROUTE",400);
       const ids=new Set();
       const questions=raw.questions.map(q=>{
-        if(!q||typeof q.id!=="string"||!/^[a-zA-Z0-9_-]{1,80}$/.test(q.id)||ids.has(q.id)||typeof q.label!=="string"||!q.label.trim()||q.label.length>300||!["text","textarea","radio","checkbox","select","image"].includes(q.type))throw httpError("INVALID_LAB_QUESTION",400);
+        if(!q||typeof q.id!=="string"||!/^[a-zA-Z0-9_-]{1,80}$/.test(q.id)||ids.has(q.id)||typeof q.label!=="string"||!q.label.trim()||q.label.length>300||!["text","textarea","radio","checkbox","select","image","phone"].includes(q.type))throw httpError("INVALID_LAB_QUESTION",400);
         ids.add(q.id);
         const options=Array.isArray(q.options)?q.options:[];
         if(options.length>30||options.some(o=>typeof o!=="string"||!o.trim()||o.length>160))throw httpError("INVALID_LAB_OPTIONS",400);
@@ -203,7 +203,7 @@ module.exports=async(req,res)=>{
         if(!sectionIds.has(sectionId))throw httpError("INVALID_LAB_SECTION",400);
         const sourceIndex=cleanSections.findIndex(s=>s.id===sectionId);
         const cleanOptions=[...new Set(options.map(o=>o.trim()))];
-        if(["radio","checkbox","select"].includes(q.type)&&!cleanOptions.length)throw httpError("INVALID_LAB_OPTIONS",400);
+        // Unfinished choices are permitted in private drafts.
         const routes=[];
         if(["radio","select"].includes(q.type)){
           if(q.routes!==undefined&&!Array.isArray(q.routes))throw httpError("INVALID_LAB_ROUTE",400);
@@ -214,7 +214,8 @@ module.exports=async(req,res)=>{
             seen.add(route.option);routes.push({option:route.option,target:route.target});
           }
         }
-        return {id:q.id,label:q.label.trim(),type:q.type,required:!!q.required,options:cleanOptions,sectionId,routes};
+        const phone=q.type==="phone"?{country:q.phone?.country==="AR"?"AR":"CO",showPrefix:q.phone?.showPrefix===true}:undefined;
+        return {id:q.id,label:q.label.trim(),type:q.type,required:!!q.required,options:cleanOptions,sectionId,routes,...(phone?{phone}:{})};
       });
       const previous=await readLab(),revision=previous?.revision||0;
       if(Number(body.expectedRevision)!==revision)throw httpError("LAB_VERSION_CONFLICT",409);

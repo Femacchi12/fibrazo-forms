@@ -524,7 +524,10 @@ if(location.pathname==="/"&&new URLSearchParams(location.search).get("view")==="
       const create=document.createElement("article");create.className="form-card form-create-card";
       create.innerHTML='<h3 class="form-card-title">＋ Crear formulario</h3><button type="button" class="form-builder-launch">Crear formulario →</button><p class="form-create-hint">Diseña y prueba un formulario en un espacio independiente.</p>';
       create.querySelector("button").addEventListener("click",()=>window.FIBRAZO_OPEN_BUILDER?.());
-      const area=document.createElement("section");area.className="form-create-section";area.innerHTML='<div class="section-title form-picker-title"><div><span>Crea tu formulario</span></div></div>';area.append(create);host.append(area);
+      const area=document.createElement("section");area.className="form-create-section";area.innerHTML='<div class="section-title form-picker-title"><div><span>Crea tu formulario</span></div></div>';area.append(create);const drafts=document.createElement("div");drafts.className="form-drafts";area.append(drafts);host.append(area);
+      const renderDraft=lab=>{if(!drafts.isConnected||!lab?.revision)return;drafts.replaceChildren();const card=document.createElement("article");card.className="form-card form-create-card";const title=document.createElement("h3");title.className="form-card-title";title.textContent=lab.name||"Formulario prueba";const actions=document.createElement("div");actions.className="lab-actions";for(const [label,mode] of [["Editar borrador","edit"],["Probar formulario","test"]]){const b=document.createElement("button");b.type="button";b.className="form-builder-launch";b.textContent=label;b.onclick=()=>window.FIBRAZO_OPEN_BUILDER?.(mode);actions.append(b);}const hint=document.createElement("p");hint.className="form-create-hint";hint.textContent="BORRADOR PRIVADO · Versión "+lab.revision;card.append(title,actions,hint);drafts.append(card);};
+      const loadDraft=async()=>{try{const u=auth.currentUser;if(!u)return;const r=await fetch("/api/admin",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+await u.getIdToken()},body:JSON.stringify({labAction:"read"})});if(!r.ok)return;const j=await r.json();if(auth.currentUser?.uid===u.uid)renderDraft(j.lab);}catch(_){}};
+      window.FIBRAZO_REFRESH_LAB_CARD=loadDraft;loadDraft();
     }
     fetch("/api/estudio-opinion?config=1",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("STATUS_UNAVAILABLE");return r.json();}).then(data=>{
       if(!opinion.isConnected)return;const badge=opinion.querySelector("[data-opinion-status]");
@@ -1088,3 +1091,5 @@ if(location.pathname==="/"&&new URLSearchParams(location.search).get("view")==="
     return String(value).replace(/["\\]/g, "\\$&");
   }
 })();
+
+window.addEventListener("fibrazo:lab-saved",()=>window.FIBRAZO_REFRESH_LAB_CARD?.());
