@@ -23,7 +23,7 @@ module.exports=async(req,res)=>{
       const sheets=google.sheets({version:'v4',auth});
       const result=await sheets.spreadsheets.values.batchGet({
         spreadsheetId:report.id,
-        ranges:COMPETITION_RANGES.map(([name,end])=>"'"+name+"'!A1:D"+end),
+        ranges:COMPETITION_RANGES.map(([name,end])=>"'"+name+"'!"+(name==='Nacionales'?'A1:D'+end:'A1:K100')),
         valueRenderOption:'FORMATTED_VALUE'
       });
       const values=result.data.valueRanges||[];
@@ -31,7 +31,7 @@ module.exports=async(req,res)=>{
       const sections=COMPETITION_RANGES.map(([name],i)=>{
         const rows=values[i]?.values||[];
         if(rows.length<4||!rows[0]?.[0]||!rows[2]?.[0])throw Error('REPORT_INCOMPLETE');
-        return {name,rows:rows.map(row=>row.slice(0,4).map(value=>String(value??'')))};
+        return {name,rows:rows.map(row=>row.slice(0,name==='Nacionales'?4:11).map(value=>String(value??'')))};
       });
       return res.status(200).json({title:report.title,kind:report.kind,period:'Diciembre 2026',sourceUrl:'https://docs.google.com/spreadsheets/d/'+report.id+'/edit',sections});
     }
