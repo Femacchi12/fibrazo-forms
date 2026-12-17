@@ -13,6 +13,17 @@ module.exports=async(req,res)=>{
   if(req.method!=='GET')return res.status(405).json({error:'METHOD_NOT_ALLOWED'});
   try{
     const user=await core.verifyUser(req),auth=core.gauth();
+    if(String(req.query.report||'')==='caribe-202612'){
+      // Executive competition report: verified corporate identities only. No personal-account exception.
+      if(!String(user.email||'').toLowerCase().endsWith('@fibrazo.com'))return res.status(403).json({error:'ACCESS_DENIED'});
+      const spreadsheetId='19_VYQ8T7hFcEBJXDk1dcCaym0uc4GMWmsdkjH55ALA8';
+      const names=['Nacionales','Barranquilla','Cartagena','Sincelejo','Montería','Turbaco','Santa Marta'];
+      const sheets=google.sheets({version:'v4',auth});
+      const result=await sheets.spreadsheets.values.batchGet({spreadsheetId,ranges:names.map(name=>"'"+name+"'!A1:K108"),valueRenderOption:'FORMATTED_VALUE'});
+      const values=result.data.valueRanges||[];
+      if(values.length!==names.length||values.some(r=>!r.values||r.values.length<4))return res.status(503).json({error:'REPORT_INCOMPLETE'});
+      return res.status(200).json({title:'Competencia · Diciembre 2026',sections:names.map((name,i)=>({name,rows:values[i].values}))});
+    }
     const [forms,caps]=await Promise.all([core.loadForms(auth),core.userCapabilities(auth,user.email)]);
     if(!core.canUseDashboard(user,caps.adminActive,forms))return res.status(403).json({error:'ACCESS_DENIED'});
     const report=REPORTS[String(req.query.report||'')];
