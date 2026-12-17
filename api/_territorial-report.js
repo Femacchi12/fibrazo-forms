@@ -2,7 +2,7 @@ const {google}=require('googleapis');
 const core=require('./_core');
 const ORIGINS=new Set(['https://femacchi12.github.io','https://fibrazo-forms.vercel.app','https://fibrazo-competencia-qa-git-feat-vis-4f6fa2-fernandoemacchi-9206.vercel.app']);
 const COMPETITION_SHEET='19_VYQ8T7hFcEBJXDk1dcCaym0uc4GMWmsdkjH55ALA8';
-const COMPETITION_RANGES=Object.freeze([['Nacionales',11],['Barranquilla',11],['Cartagena',21],['Sincelejo',17],['Montería',17]]);
+const COMPETITION_RANGES=Object.freeze([['Nacionales',11],['Barranquilla',11],['Cartagena',21],['Sincelejo',17],['Montería',17],['Turbaco',100],['Santa Marta',100]]);
 const REPORTS=Object.freeze({villavicencio:{id:'1XDJCVQtxBvyWfqKU4Z5IhtQDLJwKQNqwE4vhIHMAo5M',title:'Exploración y relevamiento de operadores · Villavicencio'},'caribe-202612':{id:COMPETITION_SHEET,title:'Competencia fija · Región Caribe',kind:'competition-sheet'}});
 module.exports=async(req,res)=>{
   res.setHeader('Cache-Control','private, no-store');
@@ -15,6 +15,7 @@ module.exports=async(req,res)=>{
   if(req.method!=='GET')return res.status(405).json({error:'METHOD_NOT_ALLOWED'});
   try{
     const user=await core.verifyUser(req),auth=core.gauth();
+    if(String(req.query.report||'')==='caribe-202612'&&!String(user.email||'').trim().toLowerCase().endsWith('@fibrazo.com'))return res.status(403).json({error:'ACCESS_DENIED'});
     const [forms,caps]=await Promise.all([core.loadForms(auth),core.userCapabilities(auth,user.email)]);
     if(!core.canUseDashboard(user,caps.adminActive,forms))return res.status(403).json({error:'ACCESS_DENIED'});
     const report=REPORTS[String(req.query.report||'')];
