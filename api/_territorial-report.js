@@ -16,6 +16,8 @@ module.exports=async(req,res)=>{
     if(String(req.query.report||'')==='caribe-202612'){
       // Executive competition report: verified corporate identities only. No personal-account exception.
       if(!String(user.email||'').toLowerCase().endsWith('@fibrazo.com'))return res.status(403).json({error:'ACCESS_DENIED'});
+      const [forms,caps]=await Promise.all([core.loadForms(auth),core.userCapabilities(auth,user.email)]);
+      if(!core.canUseDashboard(user,caps.adminActive,forms))return res.status(403).json({error:'ACCESS_DENIED'});
       const spreadsheetId='19_VYQ8T7hFcEBJXDk1dcCaym0uc4GMWmsdkjH55ALA8';
       const names=['Nacionales','Barranquilla','Cartagena','Sincelejo','Montería','Turbaco','Santa Marta'];
       const sheets=google.sheets({version:'v4',auth});
