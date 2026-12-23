@@ -1,7 +1,7 @@
 const operationalReference=require('./_operational-reference');
 const {google}=require("googleapis");
 const {
-  SHEET_ID,gauth,verifyUser,loadForms,userCapabilities,canUseDashboard,
+  SHEET_ID,gauth,verifyUser,loadForms,userCapabilities,canReadCompetition,canUseDashboard,
   permissionFor,canAccess,httpError
 }=require("./_core");
 
@@ -40,7 +40,7 @@ function formAccess(forms,caps,user){
   for(const form of forms){
     if(!["EXPLORACION","EXPLORACION_PRESENCIAL","INTELIGENCIA_OPERADOR"].includes(form.id))continue;
     const permission=permissionFor(caps.permissions,email,form.id,caps.base);
-    const allowed=canAccess(form,user,caps.base,permission);
+    const allowed=(canReadCompetition(caps)&&String(form.status).toLowerCase()==='activo')||canAccess(form,user,caps.base,permission);
     if(form.id==="EXPLORACION"&&allowed)out.virtual=true;
     if(form.id==="EXPLORACION_PRESENCIAL"&&allowed)out.presential=true;
     if(form.id==="INTELIGENCIA_OPERADOR"&&allowed)out.intelligence=true;
@@ -71,7 +71,7 @@ module.exports=async(req,res)=>{
     const user=await verifyUser(req);
     const auth=gauth();
     const [forms,caps]=await Promise.all([loadForms(auth),userCapabilities(auth,user.email)]);
-    if(!canUseDashboard(user,caps.adminActive,forms))throw httpError("DASHBOARD_ACCESS_DENIED",403);
+    if(!canReadCompetition(caps)&&!canUseDashboard(user,caps.adminActive,forms))throw httpError("DASHBOARD_ACCESS_DENIED",403);
 
     const access=formAccess(forms,caps,user);
     if(!access.virtual&&!access.presential&&!access.intelligence)throw httpError("MAP_ACCESS_DENIED",403);
@@ -85,7 +85,7 @@ module.exports=async(req,res)=>{
     const response={data:{values:operationalReference.attach(values["RESP_EXPLORACION!A2:CE"]||[],values["RESP_EXPLORACION!FH2:FP"],163)}};
     const intelResponse={data:{values:operationalReference.attach(values["RESP_INTELIGENCIA_OPERADOR!A2:AJ"]||[],values["RESP_INTELIGENCIA_OPERADOR!AK2:AS"],36)}};
     const email=String(user.email||"").trim().toLowerCase();
-    const admin=!!(caps.base||String(caps.user?.role||"").toUpperCase()==="ADMIN");
+    const teamRead=canReadCompetition(caps)||!!(caps.base||String(caps.user?.role||"").toUpperCase()==="ADMIN");
     const canViewTests=email==="eduardo@fibrazo.com";
     const includeTests=canViewTests&&String(req.query.includeTests||"")==="1";
     const all=response.data.values||[];
@@ -99,7 +99,7 @@ module.exports=async(req,res)=>{
       if(isPresential(row)&&!access.presential)continue;
       if(!isVirtual(row)&&!isPresential(row))continue;
       const rowEmail=String(row[24]||"").trim().toLowerCase();
-      if(!admin&&rowEmail!==email)continue;
+      if(!teamRead&&rowEmail!==email)continue;
       const isTest=String(row[82]||"").trim().toLowerCase()==="sí";
       if(isTest&&(!includeTests||rowEmail!==email))continue;
 
@@ -168,7 +168,7 @@ module.exports=async(req,res)=>{
     // estables. No se reutilizan índices de RESP_EXPLORACION.
     for(const row of (intelResponse.data.values||[])){
       const rowEmail=String(row[19]||"").trim().toLowerCase();
-      if(!admin&&rowEmail!==email)continue;
+      if(!teamRead&&rowEmail!==email)continue;
       const isTest=String(row[31]||"").trim().toLowerCase()==="sí";
       if(isTest&&(!includeTests||rowEmail!==email))continue;
       const lat=num(row[9]),lng=num(row[10]);
@@ -200,7 +200,7 @@ module.exports=async(req,res)=>{
     return res.status(200).json({
       ok:true,
       generatedAt:new Date().toISOString(),
-      visibility:admin?"team":"own",
+      visibility:teamRead?"team":"own",
       canViewTests,
       access,
       cities:[...cities],

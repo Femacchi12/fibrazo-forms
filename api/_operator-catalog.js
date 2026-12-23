@@ -8,7 +8,7 @@ module.exports=async(req,res)=>{
   if(req.method!=='GET')return res.status(405).json({error:'Method not allowed'});
   const user=await core.verifyUser(req),auth=core.gauth();
   const [forms,caps]=await Promise.all([core.loadForms(auth),core.userCapabilities(auth,user.email)]);
-  if(!core.canUseDashboard(user,caps.adminActive,forms)||!forms.some(f=>['EXPLORACION','EXPLORACION_PRESENCIAL','INTELIGENCIA_OPERADOR'].includes(f.id)&&core.canAccess(f,user,caps.base,core.permissionFor(caps.permissions,user.email,f.id,caps.base))))return res.status(403).json({error:'Access denied'});
+  if(!core.canReadCompetition(caps)&&(!core.canUseDashboard(user,caps.adminActive,forms)||!forms.some(f=>['EXPLORACION','EXPLORACION_PRESENCIAL','INTELIGENCIA_OPERADOR'].includes(f.id)&&core.canAccess(f,user,caps.base,core.permissionFor(caps.permissions,user.email,f.id,caps.base)))))return res.status(403).json({error:'Access denied'});
   if(!cache||cache.expires<Date.now()){
    if(!flight)flight=(async()=>{
     const sheets=google.sheets({version:'v4',auth});

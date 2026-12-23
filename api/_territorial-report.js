@@ -17,7 +17,7 @@ module.exports=async(req,res)=>{
     const user=await core.verifyUser(req),auth=core.gauth();
     if(String(req.query.report||'')==='caribe-202612'&&!String(user.email||'').trim().toLowerCase().endsWith('@fibrazo.com'))return res.status(403).json({error:'ACCESS_DENIED'});
     const [forms,caps]=await Promise.all([core.loadForms(auth),core.userCapabilities(auth,user.email)]);
-    if(!core.canUseDashboard(user,caps.adminActive,forms))return res.status(403).json({error:'ACCESS_DENIED'});
+    if(!core.canReadCompetition(caps)&&!core.canUseDashboard(user,caps.adminActive,forms))return res.status(403).json({error:'ACCESS_DENIED'});
     const report=REPORTS[String(req.query.report||'')];
     if(!report)return res.status(404).json({error:'REPORT_NOT_FOUND'});
     if(report.kind==='competition-sheet'){

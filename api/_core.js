@@ -149,6 +149,13 @@ async function isAdmin(auth,email){
   return (await userCapabilities(auth,email)).adminActive;
 }
 
+// Explicit read-only grant, separate from form access and administrative roles.
+function canReadCompetition(caps){
+  const email=String(caps?.email||"").trim().toLowerCase();
+  if(!email.endsWith("@fibrazo.com"))return false;
+  return (caps.permissions||[]).some(p=>p.email===email&&p.formId==="DASH_COMPETENCIA"&&p.canView===true&&!p.canEditForm&&!p.canManagePermissions&&!p.canViewDatabase);
+}
+
 function canUseDashboard(user,adminFlag=false,forms=[]){
   if(adminFlag)return true;
   const email=String(user?.email||"").trim().toLowerCase();
@@ -342,4 +349,4 @@ function toBool(v){return v===true||String(v).toUpperCase()==="TRUE";}
 function clampInt(v,min,max,fallback){const n=parseInt(v,10);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):fallback;}
 function clampNum(v,min,max,fallback){const n=Number(String(v??"").replace(",","."));return Number.isFinite(n)?Math.max(min,Math.min(max,n)):fallback;}
 
-module.exports={invalidateConfiguration,PROJECT,SHEET_ID,DEFAULT_DOMAIN,EXCEPTION,BASE_ADMINS,gauth,verifyUser,loadForms,loadUsers,loadFormPermissions,isBaseAdmin,permissionFor,userCapabilities,isAdmin,canUseDashboard,canAccess,runtimePolicy,sanitizeForm,hashIp,checkPublicRate,logSecurity,validatePublicGuards,validatePhotos,validateSubmission,httpError,splitEmails,splitDomains,clampInt,clampNum};
+module.exports={invalidateConfiguration,PROJECT,SHEET_ID,DEFAULT_DOMAIN,EXCEPTION,BASE_ADMINS,gauth,verifyUser,loadForms,loadUsers,loadFormPermissions,isBaseAdmin,permissionFor,userCapabilities,isAdmin,canReadCompetition,canUseDashboard,canAccess,runtimePolicy,sanitizeForm,hashIp,checkPublicRate,logSecurity,validatePublicGuards,validatePhotos,validateSubmission,httpError,splitEmails,splitDomains,clampInt,clampNum};

@@ -1,4 +1,4 @@
-const {gauth,verifyUser,loadForms,userCapabilities,permissionFor,canUseDashboard,canAccess,runtimePolicy,httpError}=require("./_core");
+const {gauth,verifyUser,loadForms,userCapabilities,canReadCompetition,permissionFor,canUseDashboard,canAccess,runtimePolicy,httpError}=require("./_core");
 
 module.exports=async(req,res)=>{
   if(req.query?.chat==='1')return require('./_chat')(req,res);
@@ -8,7 +8,7 @@ module.exports=async(req,res)=>{
     const auth=gauth();
     const user=await verifyUser(req);
     const [forms,caps]=await Promise.all([loadForms(auth),userCapabilities(auth,user.email)]);
-    if(!canUseDashboard(user,caps.adminActive,forms)) throw httpError("DASHBOARD_ACCESS_DENIED",403);
+    if(!canReadCompetition(caps)&&!canUseDashboard(user,caps.adminActive,forms)) throw httpError("DASHBOARD_ACCESS_DENIED",403);
     return res.status(200).json({
       admin:caps.adminActive,
       baseAdmin:caps.base,

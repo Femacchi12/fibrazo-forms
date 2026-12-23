@@ -1,5 +1,5 @@
 const {google}=require("googleapis");
-const {gauth,verifyUser,loadForms,userCapabilities,canUseDashboard,httpError}=require("./_core");
+const {gauth,verifyUser,loadForms,userCapabilities,canReadCompetition,canUseDashboard,httpError}=require("./_core");
 const {TERRITORIAL_MASTER_SHEET_ID,_internals}=require("./_territorial");
 
 const BGA_SHEET_ID="1w0uI4dTF46ZBWALGTqmDj-BF1XPkv61qJlBD3XbGDqs";
@@ -404,7 +404,7 @@ module.exports=async(req,res)=>{
     }
     const meta=usesPrecalculated?null:await loadMeta(auth,layer,source);
     if(meta?.cfg)cfg=meta.cfg;
-    if(!canUseDashboard(user,caps.adminActive,forms))throw httpError("DASHBOARD_ACCESS_DENIED",403);
+    if(!canReadCompetition(caps)&&!canUseDashboard(user,caps.adminActive,forms))throw httpError("DASHBOARD_ACCESS_DENIED",403);
     if(precalcCity){
       return require("./_estratos-precalc").handle(auth,req,res,precalcCity,[bbox.minLon,bbox.minLat,bbox.maxLon,bbox.maxLat],zoom);
     }
