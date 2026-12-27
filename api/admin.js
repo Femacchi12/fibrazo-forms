@@ -202,16 +202,18 @@ module.exports=async(req,res)=>{
         const sectionId=q.sectionId||cleanSections[0].id;
         if(!sectionIds.has(sectionId))throw httpError("INVALID_LAB_SECTION",400);
         const sourceIndex=cleanSections.findIndex(s=>s.id===sectionId);
-        const cleanOptions=[...new Set(options.map(o=>o.trim()))];
+        const cleanOptions=options.map(o=>o.trim());
+        if(new Set(cleanOptions).size!==cleanOptions.length)throw httpError("INVALID_LAB_OPTIONS",400);
         // Unfinished choices are permitted in private drafts.
         const routes=[];
         if(["radio","select"].includes(q.type)){
           if(q.routes!==undefined&&!Array.isArray(q.routes))throw httpError("INVALID_LAB_ROUTE",400);
           const seen=new Set();
           for(const route of q.routes||[]){
-            if(!route||!cleanOptions.includes(route.option)||seen.has(route.option))throw httpError("INVALID_LAB_ROUTE",400);
+            const option=typeof route?.option==="string"?route.option.trim():"";
+            if(!route||!cleanOptions.includes(option)||seen.has(option))throw httpError("INVALID_LAB_ROUTE",400);
             if(route.target!=="end"&&cleanSections.findIndex(s=>s.id===route.target)<=sourceIndex)throw httpError("INVALID_LAB_ROUTE",400);
-            seen.add(route.option);routes.push({option:route.option,target:route.target});
+            seen.add(option);routes.push({option,target:route.target});
           }
         }
         const phone=q.type==="phone"?{country:q.phone?.country==="AR"?"AR":"CO",showPrefix:q.phone?.showPrefix===true}:undefined;
