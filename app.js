@@ -94,12 +94,8 @@ if(location.pathname==="/"&&new URLSearchParams(location.search).get("view")==="
       } catch (_) {}
 
       const provider = new firebase.auth.GoogleAuthProvider();
-      if (changeAccount) {
-        provider.setCustomParameters({ prompt: "select_account" });
-      } else {
-        const hint=lastAuthEmail();
-        if(hint)provider.setCustomParameters({login_hint:hint});
-      }
+      // Siempre ofrecer la elección de cuenta; no priorizar el correo anterior.
+      provider.setCustomParameters({ prompt: "select_account" });
 
       authPopupWatchdog=setTimeout(()=>{
         if(authInFlight&&!auth.currentUser){

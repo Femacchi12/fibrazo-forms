@@ -1,0 +1,3 @@
+# 27/12/2026 — Selector de cuenta Google
+
+Al iniciar sesión, Continuar con Google y Cambiar cuenta solicitan siempre `prompt: select_account`, sin `login_hint` de la última cuenta. La persistencia de Firebase y la autorización vigente de `/api/access` no cambian. No se modifica el cierre de sesión, datos, formularios, permisos, ni la cola offline. Se actualizan el identificador de `app.js` en HTML y la versión del caché PWA para distribuir el cambio. Verificación: sintaxis y prueba simulada de ambos flujos; aceptación pendiente en navegador real tras despliegue controlado. Base de producción anterior: 71f87f55a2452c45abc7686b82694eda624d5d0d. Reversión: despliegue anterior si fuera necesaria.
