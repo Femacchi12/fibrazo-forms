@@ -284,3 +284,25 @@ html body #formBuilderDialog #formBuilderHost .fz-lab .lab-formatted-text[hidden
   html body #formBuilderDialog #formBuilderHost .fz-lab .lab-format-tools{justify-content:flex-end}
 }
 @media(max-width:760px){html body #formBuilderDialog #formBuilderHost .fz-lab .lab-question-summary{scroll-margin-top:105px}}
+
+/* GF-14 · pestañas FIBRAZO y menú de pregunta compacto */
+html body #formBuilderDialog #formBuilderHost .fz-lab .lab-section-tab{
+  display:inline-block;background:#43FFA5;color:#071510!important;padding:6px 10px;border-radius:7px 7px 2px 2px;font-weight:800;
+}
+html body #formBuilderDialog #formBuilderHost .fz-lab .lab-question-summary-number{
+  display:inline-block;background:#14513a;color:#c9ffe1!important;padding:5px 8px;border-radius:6px 6px 2px 2px;font-weight:700!important;
+}
+html body #formBuilderDialog #formBuilderHost .fz-lab .lab-question.is-active .lab-question-summary-number{background:#43FFA5;color:#071510!important}
+html body #formBuilderDialog #formBuilderHost .fz-lab .lab-question-menu{border-top:1px solid #3b3b3b;padding:8px 0 0}
+html body #formBuilderDialog #formBuilderHost .fz-lab .lab-question-menu>summary{cursor:pointer;color:#43FFA5;font-size:13px;font-weight:700;padding:8px 4px;list-style-position:inside}
+html body #formBuilderDialog #formBuilderHost .fz-lab .lab-question-menu-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:8px 4px}
+html body #formBuilderDialog #formBuilderHost .fz-lab .lab-menu-routing{display:grid;gap:5px;grid-column:1/-1}
+html body #formBuilderDialog #formBuilderHost .fz-lab .lab-draft-switch{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0 0 16px;color:#c6c6c6}
+html body #formBuilderDialog #formBuilderHost .fz-lab .lab-draft-switch select{max-width:350px;flex:1}
+html body #formBuilderDialog #formBuilderHost .fz-lab .lab-numeric-config{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html body #formBuilderDialog #formBuilderHost .fz-lab :is(.lab-menu-routing,.lab-numeric-config,.lab-numeric-config .lab-field)[hidden]{display:none!important}
+@media(max-width:760px){
+  html body #formBuilderDialog #formBuilderHost .fz-lab .lab-question-menu-actions,
+  html body #formBuilderDialog #formBuilderHost .fz-lab .lab-numeric-config{grid-template-columns:minmax(0,1fr)}
+  html body #formBuilderDialog #formBuilderHost .fz-lab .lab-section-tab{padding:5px 6px;font-size:11px}
+}
