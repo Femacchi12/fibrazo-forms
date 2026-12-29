@@ -186,12 +186,24 @@ module.exports=async(req,res)=>{
       if(body.labAction!=="save")throw httpError("INVALID_LAB_ACTION",400);
       const raw=body.lab;
       if(!raw||!Array.isArray(raw.questions)||raw.questions.length>50)throw httpError("INVALID_LAB",400);
-      const name=typeof raw.name==="string"?raw.name.trim():"Formulario prueba";
+      // Optional formatting ranges are plain metadata; no HTML is accepted.
+      const cleanFormat=(text,runs)=>{
+        if(runs===undefined||runs===null)return [];
+        if(!Array.isArray(runs)||runs.length>text.length)throw httpError("INVALID_LAB_FORMAT",400);
+        const left=text.length-text.trimStart().length,right=text.trimEnd().length,out=[];let last=0;
+        for(const run of runs){
+          if(!Array.isArray(run)||run.length!==3||!run.every(Number.isInteger)||run[0]<last||run[0]>=run[1]||run[1]>text.length||run[2]<1||run[2]>7)throw httpError("INVALID_LAB_FORMAT",400);
+          last=run[1];const a=Math.max(left,run[0])-left,b=Math.min(right,run[1])-left;
+          if(a<b)out.push([a,b,run[2]]);
+        }return out;
+      };
+      const rawName=typeof raw.name==="string"?raw.name:"Formulario prueba";
+      const name=rawName.trim(),nameFormat=cleanFormat(rawName,raw.nameFormat);
       if(!name||name.length>160)throw httpError("INVALID_LAB_NAME",400);
       const sections=raw.sections||[{id:"s1",title:"Sección 1",next:""}];
       if(!Array.isArray(sections)||!sections.length||sections.length>20)throw httpError("INVALID_LAB_SECTIONS",400);
       const sectionIds=new Set();
-      const cleanSections=sections.map(s=>{if(!s||typeof s.id!=="string"||!/^[a-zA-Z0-9_-]{1,80}$/.test(s.id)||s.id==="end"||sectionIds.has(s.id)||typeof s.title!=="string"||!s.title.trim()||s.title.length>160)throw httpError("INVALID_LAB_SECTION",400);sectionIds.add(s.id);return {id:s.id,title:s.title.trim(),next:s.next||""};});
+      const cleanSections=sections.map(s=>{if(!s||typeof s.id!=="string"||!/^[a-zA-Z0-9_-]{1,80}$/.test(s.id)||s.id==="end"||sectionIds.has(s.id)||typeof s.title!=="string"||!s.title.trim()||s.title.length>160)throw httpError("INVALID_LAB_SECTION",400);sectionIds.add(s.id);const titleFormat=cleanFormat(s.title,s.titleFormat);return {id:s.id,title:s.title.trim(),next:s.next||"",...(titleFormat.length?{titleFormat}:{})};});
       for(const [i,s] of cleanSections.entries())if(s.next&&s.next!=="end"&&cleanSections.findIndex(x=>x.id===s.next)<=i)throw httpError("INVALID_LAB_ROUTE",400);
       const ids=new Set();
       const questions=raw.questions.map(q=>{
@@ -206,7 +218,7 @@ module.exports=async(req,res)=>{
         if(new Set(cleanOptions).size!==cleanOptions.length)throw httpError("INVALID_LAB_OPTIONS",400);
         // Unfinished choices are permitted in private drafts.
         const routes=[];
-        if(["radio","select"].includes(q.type)){
+        if(["radio","checkbox","select"].includes(q.type)){
           if(q.routes!==undefined&&!Array.isArray(q.routes))throw httpError("INVALID_LAB_ROUTE",400);
           const seen=new Set();
           for(const route of q.routes||[]){
@@ -217,12 +229,15 @@ module.exports=async(req,res)=>{
           }
         }
         const phone=q.type==="phone"?{country:q.phone?.country==="AR"?"AR":"CO",showPrefix:q.phone?.showPrefix===true}:undefined;
-        return {id:q.id,label:q.label.trim(),type:q.type,required:!!q.required,options:cleanOptions,sectionId,routes,...(phone?{phone}:{})};
+        const labelFormat=cleanFormat(q.label,q.labelFormat);
+        if(q.optionFormats!=null&&(!Array.isArray(q.optionFormats)||q.optionFormats.length>options.length))throw httpError("INVALID_LAB_FORMAT",400);
+        const optionFormats=options.map((o,i)=>cleanFormat(o,q.optionFormats?.[i]));
+        return {id:q.id,label:q.label.trim(),type:q.type,required:!!q.required,options:cleanOptions,sectionId,routes,...(phone?{phone}:{}),...(labelFormat.length?{labelFormat}:{}),...(optionFormats.some(r=>r.length)?{optionFormats}:{})};
       });
       const previous=await readLab(),revision=previous?.revision||0;
       if(Number(body.expectedRevision)!==revision)throw httpError("LAB_VERSION_CONFLICT",409);
-      const lab={name,sections:cleanSections,questions,revision:revision+1,updatedBy:user.email,updatedAt:new Date().toISOString()};
-      const serialized=JSON.stringify({sections:cleanSections,questions});
+      const lab={name,...(nameFormat.length?{nameFormat}:{}),sections:cleanSections,questions,revision:revision+1,updatedBy:user.email,updatedAt:new Date().toISOString()};
+      const serialized=JSON.stringify({...(nameFormat.length?{nameFormat}:{}),sections:cleanSections,questions});
       if(serialized.length>40000)throw httpError("LAB_CONTENT_TOO_LARGE",400);
       await sheets.spreadsheets.values.append({spreadsheetId:SHEET_ID,range:"LAB_FORMULARIO_PRUEBA!A:E",valueInputOption:"RAW",insertDataOption:"INSERT_ROWS",requestBody:{values:[[lab.revision,lab.name,serialized,lab.updatedBy,lab.updatedAt]]}});
       return res.status(200).json({ok:true,lab});
