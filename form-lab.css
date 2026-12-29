@@ -113,3 +113,122 @@ html body #formBuilderDialog .lab-image-gallery{display:flex;flex-wrap:wrap;gap:
 html body #formBuilderDialog .lab-panel>h4.lab-kicker,html body #formBuilderDialog .lab-editor>h4.lab-kicker{color:#43FFA5!important;font-size:13px!important;letter-spacing:.06em}
 html body #formBuilderDialog .lab-option-editor{display:grid;gap:10px}html body #formBuilderDialog .lab-option-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center}html body #formBuilderDialog .lab-option-row:not(:has(select)){grid-template-columns:minmax(0,1fr) auto}html body #formBuilderDialog .lab-phone-row{display:flex;align-items:center;gap:8px}html body #formBuilderDialog .lab-phone-prefix{padding:10px;background:#1C1C1C;border:1px solid #454545;border-radius:8px;white-space:nowrap}html body #formBuilderDialog .lab-test-overlay{position:fixed;inset:0;z-index:100000;background:#000!important;overflow:auto;padding:24px max(16px,calc((100vw - 820px)/2))!important;align-content:start;min-height:100%;border:0!important;border-radius:0!important}html body #formsView .form-drafts{display:grid;gap:12px;margin-top:12px}html body #formsView .form-drafts .lab-actions{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:600px){html body #formBuilderDialog .lab-option-row:has(select){grid-template-columns:minmax(0,1fr) auto}html body #formBuilderDialog .lab-option-row select{grid-row:2;grid-column:1/-1}}
+
+/* GF-12 · Constructor por secciones: superficies neutras y acciones contextuales. */
+html body #formBuilderDialog #formBuilderHost > .fz-lab {
+  background:#000!important;border:0!important;border-radius:0!important;padding:0!important;margin:0 0 24px!important;
+}
+html body #formBuilderDialog #formBuilderHost .fz-lab .lab-editor{gap:16px!important;margin-top:12px}
+html body #formBuilderDialog #formBuilderHost .fz-lab .lab-panel{
+  background:#141414!important;border:1px solid #2d2d2d!important;border-radius:12px!important;padding:20px!important;gap:12px!important;
+}
+html body #formBuilderDialog #formBuilderHost .fz-lab :is(.lab-panel>h4.lab-kicker,.lab-index-head>h4,.lab-questions-workspace>h4){
+  color:#43FFA5!important;font:700 19px/1.3 Montserrat,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;
+}
+html body #formBuilderDialog #formBuilderHost .fz-lab .lab-heading h3{font-size:26px!important}
+html body #formBuilderDialog #formBuilderHost .fz-lab .lab-heading{padding:4px 0 0}
+html body #formBuilderDialog #formBuilderHost .fz-lab .lab-field{gap:4px!important;font-weight:500}
+html body #formBuilderDialog #formBuilderHost .fz-lab .lab-field>label{color:#D4D4D4!important;font:500 12px/1.4 Poppins,system-ui,sans-serif!important;margin:0!important}
+html body #formBuilderDialog #formBuilderHost .fz-lab .lab-editor :is(.lab-information,.lab-question-list) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){
+  background:transparent!important;border:0!important;border-bottom:1px solid #525252!important;border-radius:0!important;padding:8px 6px!important;min-height:40px!important;box-shadow:none!important;
+}
+html body #formBuilderDialog #formBuilderHost .fz-lab .lab-editor :is(.lab-information,.lab-question-list) :is(input:not([type=checkbox]):not([type=radio]),select,textarea):focus{
+  border-bottom-color:#43FFA5!important;outline:2px solid #43FFA5!important;outline-offset:1px!important;
+}
+html body #formBuilderDialog .fz-lab select option{background:#141414;color:#fff}
+html body #formBuilderDialog .fz-lab .lab-index-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+html body #formBuilderDialog .fz-lab .lab-index-list{display:grid;gap:0}
+html body #formBuilderDialog .fz-lab .lab-index-row{
+  display:grid!important;grid-template-columns:28px minmax(0,1fr) auto 21px;align-items:center;gap:10px;
+  text-align:left!important;width:100%;background:transparent!important;color:#fff!important;
+  border:0!important;border-bottom:1px solid #2d2d2d!important;border-radius:0!important;min-height:44px!important;
+  padding:8px 4px!important;box-shadow:none!important;font:500 14px/1.35 Poppins,system-ui,sans-serif!important;
+}
+html body #formBuilderDialog .fz-lab .lab-index-row[aria-current="true"]{background:#1c1c1c!important;color:#43FFA5!important}
+html body #formBuilderDialog .fz-lab .lab-index-number{color:#43FFA5!important;text-align:center;font-size:12px}
+html body #formBuilderDialog .fz-lab .lab-index-name{color:inherit!important;overflow-wrap:anywhere;min-width:0}
+html body #formBuilderDialog .fz-lab .lab-index-arrow{color:#43FFA5!important;text-align:right}
+html body #formBuilderDialog .fz-lab .lab-index-count{white-space:nowrap;color:#BDBDBD!important}
+html body #formBuilderDialog .fz-lab button:is(.lab-link,.lab-text-remove,.lab-tool,.lab-emoji-toggle,.lab-emoji-choice,.lab-section-toggle){
+  background:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important;border-radius:5px!important;
+  min-height:36px!important;padding:6px 8px!important;line-height:1.3!important;font:600 13px/1.3 Poppins,system-ui,sans-serif!important;color:#43FFA5!important;
+}
+html body #formBuilderDialog .fz-lab button.lab-text-remove{color:#FF7070!important}
+html body #formBuilderDialog .fz-lab button.lab-link{width:fit-content!important;text-align:left}
+html body #formBuilderDialog .fz-lab button:is(.lab-link,.lab-text-remove,.lab-tool,.lab-emoji-toggle,.lab-emoji-choice):hover{background:#222!important}
+html body #formBuilderDialog .fz-lab button:focus-visible{outline:2px solid #43FFA5!important;outline-offset:2px}
+html body #formBuilderDialog .fz-lab .lab-workspace-grid{display:grid;grid-template-columns:minmax(0,1fr) 154px;gap:16px;align-items:start;min-width:0}
+html body #formBuilderDialog .fz-lab .lab-question-list{display:grid;gap:18px;min-width:0}
+html body #formBuilderDialog .fz-lab .lab-section-group{min-width:0;border-left:3px solid transparent;border-top:1px solid #353535;padding:8px 0 12px 12px;scroll-margin:12px}
+html body #formBuilderDialog .fz-lab .lab-section-group.is-active{border-left-color:#43FFA5}
+html body #formBuilderDialog .fz-lab .lab-section-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+html body #formBuilderDialog .fz-lab button.lab-section-toggle{display:flex;align-items:center;gap:9px;min-width:0;text-align:left;color:#43FFA5!important}
+html body #formBuilderDialog .fz-lab .lab-section-toggle small{color:#BDBDBD!important;white-space:nowrap;font-weight:400}
+html body #formBuilderDialog .fz-lab .lab-section-chevron{font-size:20px;line-height:1}
+html body #formBuilderDialog .fz-lab .lab-section-toggle[aria-expanded="true"] .lab-section-chevron{transform:rotate(180deg)}
+html body #formBuilderDialog .fz-lab .lab-section-content{display:grid;gap:12px;margin-top:8px;min-width:0}
+html body #formBuilderDialog .fz-lab .lab-section-questions{display:grid;gap:0;min-width:0}
+html body #formBuilderDialog .fz-lab .lab-question{display:grid;gap:12px;border:0;border-top:1px solid #353535;padding:14px 8px 14px 10px;min-width:0;scroll-margin:12px;border-left:2px solid transparent}
+html body #formBuilderDialog .fz-lab .lab-question.is-active{border-left-color:#43FFA5;background:#191919!important}
+html body #formBuilderDialog .fz-lab .lab-question-head h4{font:650 14px/1.3 Montserrat,system-ui,sans-serif!important;color:#fff!important}
+html body #formBuilderDialog .fz-lab .lab-question-fields{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;align-items:start}
+html body #formBuilderDialog .fz-lab .lab-question-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid #2e2e2e}
+html body #formBuilderDialog .fz-lab .lab-question-actions .lab-field{width:auto!important;min-width:130px;flex:1 1 145px;max-width:240px}
+html body #formBuilderDialog .fz-lab .lab-question-actions .lab-check{margin-right:auto!important}
+html body #formBuilderDialog .fz-lab .lab-question-actions .lab-check span{font-size:12px}
+html body #formBuilderDialog .fz-lab .lab-option-editor{gap:7px}
+html body #formBuilderDialog .fz-lab .lab-option-editor h4{font:600 12px/1.3 Poppins,system-ui,sans-serif!important;color:#BDBDBD!important}
+html body #formBuilderDialog .fz-lab .lab-option-row button.lab-remove{min-height:36px!important;padding:4px 8px!important;border:0!important;background:transparent!important;font-size:18px!important}
+html body #formBuilderDialog .fz-lab .lab-option-editor>.lab-secondary{width:fit-content!important;background:transparent!important;border:0!important;color:#43FFA5!important;padding:5px 0!important;min-height:36px!important}
+html body #formBuilderDialog .fz-lab .lab-phone-config{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:12px}
+html body #formBuilderDialog .fz-lab .lab-section-next{border-top:1px solid #353535;padding-top:8px;max-width:480px}
+html body #formBuilderDialog .fz-lab .lab-empty{padding:10px 4px}
+html body #formBuilderDialog .fz-lab .lab-context-tools{
+  position:sticky;top:12px;align-self:start;display:grid;gap:7px;background:#080808;border:1px solid #333;border-radius:10px;padding:10px;min-width:0;z-index:4;
+}
+html body #formBuilderDialog .fz-lab .lab-context-tools>strong{font:700 13px/1.35 Montserrat,system-ui,sans-serif;color:#fff;overflow-wrap:anywhere}
+html body #formBuilderDialog .fz-lab .lab-context-tools>small{font-size:11px}
+html body #formBuilderDialog .fz-lab .lab-context-tools .lab-tool{text-align:left!important;width:100%;color:#fff!important;border-top:1px solid #333!important;border-radius:0!important}
+html body #formBuilderDialog .fz-lab .lab-context-tools .lab-tool-primary{color:#43FFA5!important}
+html body #formBuilderDialog .fz-lab .lab-emoji-wrap{display:grid;grid-template-columns:minmax(0,1fr) 35px;position:relative;align-items:center;min-width:0}
+html body #formBuilderDialog .fz-lab .lab-emoji-toggle{font-size:21px!important;padding:4px!important;width:35px!important;color:#43FFA5!important}
+html body #formBuilderDialog .fz-lab .lab-emoji-picker{
+  position:absolute;top:calc(100% + 4px);right:0;width:min(270px,calc(100vw - 40px));z-index:20;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;
+  padding:8px;border:1px solid #4a4a4a;background:#181818;border-radius:10px;box-shadow:0 7px 20px #000a;
+}
+html body #formBuilderDialog .fz-lab .lab-emoji-choice{font-family:system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif!important;font-size:20px!important;padding:4px!important;min-width:0!important}
+html body #formBuilderDialog #formBuilderHost .fz-lab .lab-footer-status{background:transparent!important;padding:8px 0 8px 10px}
+html body #formBuilderDialog .fz-lab .lab-footer{justify-content:flex-end!important}
+@media(max-width:760px){
+  html body #formBuilderDialog #formBuilderHost .fz-lab .lab-panel{padding:13px!important}
+  html body #formBuilderDialog .fz-lab .lab-workspace-grid{grid-template-columns:minmax(0,1fr);gap:8px}
+  html body #formBuilderDialog .fz-lab .lab-context-tools{grid-row:1;grid-template-columns:repeat(3,minmax(0,1fr));top:0;padding:8px;gap:4px;z-index:5}
+  html body #formBuilderDialog .fz-lab .lab-context-tools>span{display:none}
+  html body #formBuilderDialog .fz-lab .lab-context-tools>strong{grid-column:1/3}
+  html body #formBuilderDialog .fz-lab .lab-context-tools>small{text-align:right}
+  html body #formBuilderDialog .fz-lab .lab-context-tools .lab-tool{font-size:11px!important;text-align:center!important}
+  html body #formBuilderDialog .fz-lab .lab-question-fields,html body #formBuilderDialog .fz-lab .lab-phone-config{grid-template-columns:minmax(0,1fr);gap:8px}
+  html body #formBuilderDialog .fz-lab :is(.lab-section-group,.lab-question){scroll-margin-top:112px;padding-left:6px}
+  html body #formBuilderDialog .fz-lab .lab-section-heading{align-items:flex-start}
+  html body #formBuilderDialog .fz-lab .lab-section-toggle {gap:5px}
+  html body #formBuilderDialog .fz-lab .lab-index-row{gap:5px;grid-template-columns:22px minmax(0,1fr) auto 15px}
+  html body #formBuilderDialog .fz-lab .lab-index-count{font-size:10px}
+}
+/* La prueba es una pantalla independiente, no una tarjeta del constructor. */
+html body #formBuilderDialog #formBuilderHost .fz-lab .lab-panel.lab-test-overlay{
+  background:#000!important;border:0!important;border-radius:0!important;padding:24px max(16px,calc((100vw - 820px)/2))!important;
+}
+/* Mayor especificidad frente a la jerarquía transversal de botones. */
+html body #formBuilderDialog #formBuilderHost .fz-lab button.lab-emoji-toggle{
+  background:transparent!important;border:0!important;font:500 19px/1.2 system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif!important;
+  padding:4px!important;width:35px!important;min-height:36px!important;color:#43FFA5!important;
+}
+html body #formBuilderDialog #formBuilderHost .fz-lab button.lab-emoji-choice{
+  background:transparent!important;border:0!important;font:400 20px/1.2 system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif!important;padding:4px!important;
+}
+html body #formBuilderDialog #formBuilderHost .fz-lab .lab-option-editor>button.lab-secondary,
+html body #formBuilderDialog #formBuilderHost .fz-lab .lab-option-row>button.lab-remove {
+  background:transparent!important;border:0!important;box-shadow:none!important;min-height:36px!important;padding:4px 8px!important;
+}
+html body #formBuilderDialog #formBuilderHost .fz-lab .lab-option-editor>button.lab-secondary{color:#43FFA5!important;width:fit-content!important}
+html body #formBuilderDialog #formBuilderHost .fz-lab .lab-option-row>button.lab-remove{color:#FF7070!important;font-size:19px!important}
