@@ -498,3 +498,11 @@ Se añadieron las tres rutas dentro del mismo formulario: inscripción de instit
 ## 25/11/2026 — Consolidación de rutas de mapas
 
 Se agrupan búsqueda y catálogo de ciudades en `api/map.js` mediante rewrites, conservando las URLs públicas y los handlers originales como módulos privados. Polígonos permanece separado para aislar carga geométrica y pruebas de regresión. Recuento estático previsto: 13 → 11 funciones. No cambia Impacto Social, permisos ni datos. Despliegue automático permanece deshabilitado. Pendiente ejecutar suite, build y aceptación en entorno autorizado. Ver `docs/check-map-router.cjs`.
+
+## GF-12 · Constructor privado por secciones (29/12/2026)
+- Fondo negro sin contenedor gris exterior; paneles de información, índice y preguntas en gris neutro con títulos verdes. Los controles de texto y navegación se integran como líneas, sin recuadros anidados.
+- Índice plegable de secciones con título y cantidad de preguntas, enlace al grupo correspondiente y edición de nombre en tiempo real. Cada sección contiene sus preguntas y su destino al terminar; se pueden plegar grupos sin modificar datos.
+- Barra contextual lateral (en móvil, horizontal fija dentro de la zona de preguntas): agrega preguntas a la sección activa, después de la pregunta seleccionada si corresponde; agrega secciones al final, y duplica preguntas conservando opciones, teléfono y rutas. Los botones subir/bajar reordenan solo dentro de la sección; «Mover a sección» cambia la pertenencia y mantiene la validación de destinos hacia adelante.
+- Selector local de emojis para título de formulario, títulos de sección, enunciados y opciones de respuesta; inserta en el cursor y respeta longitudes. No se añade biblioteca externa.
+- Conserva el laboratorio privado existente, versión y control de concurrencia de borrador, validación de teléfonos y rutas, vista previa y prueba sin enviar respuestas. No cambia API, permisos, fuentes, esquema ni formularios productivos.
+- Archivos: `form-lab.js`, `form-lab.css`, `index.html`, `service-worker.js`. Las pruebas locales usan un borrador simulado; la prueba autenticada con cuenta corporativa permanece como aceptación final.
