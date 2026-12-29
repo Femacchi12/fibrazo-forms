@@ -1,0 +1,784 @@
+{
+  "name": "Impacto Social · Inscripción de colegios (prueba)",
+  "sections": [
+    {
+      "id": "social_intro",
+      "title": "Antes de comenzar",
+      "next": ""
+    },
+    {
+      "id": "inicio",
+      "title": "Ubicación",
+      "next": ""
+    },
+    {
+      "id": "institucion",
+      "title": "Institución educativa pública",
+      "next": ""
+    },
+    {
+      "id": "contactos",
+      "title": "Información de contacto institucional",
+      "next": ""
+    },
+    {
+      "id": "caracterizacion",
+      "title": "Caracterización de la institución",
+      "next": ""
+    },
+    {
+      "id": "infraestructura",
+      "title": "Infraestructura y conectividad",
+      "next": ""
+    },
+    {
+      "id": "internet_anterior",
+      "title": "Servicio de internet existente",
+      "next": ""
+    },
+    {
+      "id": "fotografias",
+      "title": "Registro fotográfico",
+      "next": ""
+    },
+    {
+      "id": "informacion_final",
+      "title": "Información para comunicar a la institución",
+      "next": "end"
+    }
+  ],
+  "questions": [
+    {
+      "id": "qa_email",
+      "sectionId": "social_intro",
+      "label": "Correo electrónico de prueba",
+      "type": "email",
+      "required": true,
+      "options": [],
+      "routes": []
+    },
+    {
+      "id": "soc_correo_confirmado",
+      "sectionId": "social_intro",
+      "label": "Confirmación del correo",
+      "type": "checkbox",
+      "required": true,
+      "options": [
+        "Confirmo que este es el correo con el que completaré el formulario"
+      ],
+      "routes": []
+    },
+    {
+      "id": "soc_1197213728",
+      "sectionId": "inicio",
+      "label": "Departamento",
+      "type": "select",
+      "required": true,
+      "options": [
+        "Atlántico",
+        "Bolivar",
+        "Cordoba",
+        "Magdalena",
+        "Sucre"
+      ],
+      "routes": []
+    },
+    {
+      "id": "soc_1797344950",
+      "sectionId": "inicio",
+      "label": "Ciudad/Pueblo/Localidad",
+      "type": "select",
+      "required": true,
+      "options": [
+        "Barranquilla",
+        "Cartagena",
+        "Monteria",
+        "Santa Marta",
+        "Sincelejo",
+        "Turbaco"
+      ],
+      "routes": []
+    },
+    {
+      "id": "soc_1219605481",
+      "sectionId": "inicio",
+      "label": "Barrio",
+      "type": "text",
+      "required": true,
+      "options": [],
+      "routes": []
+    },
+    {
+      "id": "soc_1438094776",
+      "sectionId": "inicio",
+      "label": "Sector",
+      "type": "text",
+      "required": true,
+      "options": [],
+      "routes": []
+    },
+    {
+      "id": "soc_669630741",
+      "sectionId": "institucion",
+      "label": "¿Se autoriza la colocación de la placa?",
+      "type": "radio",
+      "required": true,
+      "options": [
+        "Sí",
+        "No",
+        "A confirmar"
+      ],
+      "routes": []
+    },
+    {
+      "id": "soc_645189067",
+      "sectionId": "institucion",
+      "label": "Nombre completo de la institución",
+      "type": "text",
+      "required": true,
+      "options": [],
+      "routes": []
+    },
+    {
+      "id": "soc_1913690212",
+      "sectionId": "institucion",
+      "label": "Cuantas sedes tiene la institucion?",
+      "type": "number",
+      "required": true,
+      "options": [],
+      "routes": [],
+      "numeric": {
+        "rule": "gte",
+        "a": 1,
+        "whole": true
+      }
+    },
+    {
+      "id": "soc_27544894",
+      "sectionId": "institucion",
+      "label": "Nombre completo de la SEDE encuestada",
+      "type": "text",
+      "required": true,
+      "options": [],
+      "routes": []
+    },
+    {
+      "id": "soc_485729503",
+      "sectionId": "institucion",
+      "label": "¿Cómo está conformada la administración de la institución?",
+      "type": "radio",
+      "required": true,
+      "options": [
+        "Pública (100% oficial)",
+        "Pública con administración privada (convenio u operador)",
+        "Institución en convenio – Plan Becario",
+        "Religiosa con convenio oficial",
+        "Privada sin ánimo de lucro",
+        "Otro"
+      ],
+      "routes": []
+    },
+    {
+      "id": "soc_485729503_otro",
+      "sectionId": "institucion",
+      "label": "Especifica otra opción: ¿Cómo está conformada la administración de la institución? (si elegiste Otro)",
+      "type": "text",
+      "required": false,
+      "options": [],
+      "routes": []
+    },
+    {
+      "id": "soc_2093360889",
+      "sectionId": "institucion",
+      "label": "¿Los alumnos deben realizar algún tipo de pago para estudiar en la institución?",
+      "type": "radio",
+      "required": true,
+      "options": [
+        "No, es completamente gratuita.",
+        "Otro"
+      ],
+      "routes": []
+    },
+    {
+      "id": "soc_2093360889_otro",
+      "sectionId": "institucion",
+      "label": "Especifica otra opción: ¿Los alumnos deben realizar algún tipo de pago para estudiar en la institución? (si elegiste Otro)",
+      "type": "text",
+      "required": false,
+      "options": [],
+      "routes": []
+    },
+    {
+      "id": "soc_1488187177",
+      "sectionId": "institucion",
+      "label": "N.I.T",
+      "type": "text",
+      "required": true,
+      "options": [],
+      "routes": []
+    },
+    {
+      "id": "soc_950119148",
+      "sectionId": "institucion",
+      "label": "DANE",
+      "type": "text",
+      "required": true,
+      "options": [],
+      "routes": []
+    },
+    {
+      "id": "soc_426195018",
+      "sectionId": "institucion",
+      "label": "Dirección",
+      "type": "textarea",
+      "required": true,
+      "options": [],
+      "routes": []
+    },
+    {
+      "id": "soc_1492169961",
+      "sectionId": "institucion",
+      "label": "Coordenadas de ubicación (latitud, longitud · manual)",
+      "type": "text",
+      "required": true,
+      "options": [],
+      "routes": []
+    },
+    {
+      "id": "soc_704426938",
+      "sectionId": "contactos",
+      "label": "Correo oficial institucional",
+      "type": "email",
+      "required": true,
+      "options": [],
+      "routes": []
+    },
+    {
+      "id": "soc_1260802208",
+      "sectionId": "contactos",
+      "label": "Correo alternativo institucional",
+      "type": "email",
+      "required": false,
+      "options": [],
+      "routes": []
+    },
+    {
+      "id": "soc_1728220199",
+      "sectionId": "contactos",
+      "label": "Nombre completo del rector(a)",
+      "type": "text",
+      "required": true,
+      "options": [],
+      "routes": []
+    },
+    {
+      "id": "soc_933945474",
+      "sectionId": "contactos",
+      "label": "Número de contacto del rector(a)",
+      "type": "phone",
+      "required": true,
+      "options": [],
+      "routes": [],
+      "phone": {
+        "country": "CO",
+        "showPrefix": false
+      }
+    },
+    {
+      "id": "soc_1142394737",
+      "sectionId": "contactos",
+      "label": "Correo electrónico del rector(a)",
+      "type": "email",
+      "required": true,
+      "options": [],
+      "routes": []
+    },
+    {
+      "id": "soc_1392733935",
+      "sectionId": "contactos",
+      "label": "Nombre completo del(a) coordinador(a) académico(a)",
+      "type": "text",
+      "required": true,
+      "options": [],
+      "routes": []
+    },
+    {
+      "id": "soc_1504839451",
+      "sectionId": "contactos",
+      "label": "Número de contacto del(a) coordinador(a) académico(a)",
+      "type": "phone",
+      "required": true,
+      "options": [],
+      "routes": [],
+      "phone": {
+        "country": "CO",
+        "showPrefix": false
+      }
+    },
+    {
+      "id": "soc_2128944618",
+      "sectionId": "contactos",
+      "label": "Correo electrónico del(a) coordinador(a) académico(a)",
+      "type": "email",
+      "required": true,
+      "options": [],
+      "routes": []
+    },
+    {
+      "id": "soc_1817506735",
+      "sectionId": "caracterizacion",
+      "label": "Cursos dictados",
+      "type": "checkbox",
+      "required": true,
+      "options": [
+        "Pre-Escolar",
+        "Pirmaria",
+        "Secundaria",
+        "Bachilleraro",
+        "Media tecnica",
+        "Otro"
+      ],
+      "routes": []
+    },
+    {
+      "id": "soc_1817506735_otro",
+      "sectionId": "caracterizacion",
+      "label": "Especifica otra opción: Cursos dictados (si elegiste Otro)",
+      "type": "text",
+      "required": false,
+      "options": [],
+      "routes": []
+    },
+    {
+      "id": "soc_1764175460",
+      "sectionId": "caracterizacion",
+      "label": "Talleres u otras actividades, aclarar cuales?",
+      "type": "checkbox",
+      "required": true,
+      "options": [
+        "Baile/Danza",
+        "Talleres",
+        "Escuela de futbol",
+        "Cursos del SENA",
+        "Cursos flexible (Inclusión de Niños fuera de edad)",
+        "Comedor",
+        "No realiza actividades extra curriculares",
+        "Otro"
+      ],
+      "routes": []
+    },
+    {
+      "id": "soc_1764175460_otro",
+      "sectionId": "caracterizacion",
+      "label": "Especifica otra opción: Talleres u otras actividades, aclarar cuales? (si elegiste Otro)",
+      "type": "text",
+      "required": false,
+      "options": [],
+      "routes": []
+    },
+    {
+      "id": "soc_1654181993",
+      "sectionId": "caracterizacion",
+      "label": "Turnos de actividades en la institución",
+      "type": "checkbox",
+      "required": true,
+      "options": [
+        "Mañana",
+        "Tarde",
+        "Noche",
+        "Sabado por la mañana",
+        "Sabado por la tarde",
+        "Sabado por la noche",
+        "Domingos"
+      ],
+      "routes": []
+    },
+    {
+      "id": "soc_2087540928",
+      "sectionId": "caracterizacion",
+      "label": "Rango de edades de los alumnos",
+      "type": "text",
+      "required": true,
+      "options": [],
+      "routes": []
+    },
+    {
+      "id": "soc_1032732572",
+      "sectionId": "caracterizacion",
+      "label": "Total de alumnos que asisten a la institución",
+      "type": "number",
+      "required": true,
+      "options": [],
+      "routes": [],
+      "numeric": {
+        "rule": "gte",
+        "a": 1,
+        "whole": true
+      }
+    },
+    {
+      "id": "soc_737288592",
+      "sectionId": "infraestructura",
+      "label": "Cuenta con sala de informática/computación?",
+      "type": "radio",
+      "required": true,
+      "options": [
+        "SI",
+        "NO"
+      ],
+      "routes": []
+    },
+    {
+      "id": "soc_161839292",
+      "sectionId": "infraestructura",
+      "label": "¿Con cuáles de los siguientes recursos cuenta tu institución?",
+      "type": "checkbox",
+      "required": true,
+      "options": [
+        "Computadoras disponibles para cada alumno",
+        "Computadoras disponibles para cada docente",
+        "Tablets disponibles para cada alumno",
+        "Tablets disponibles para cada docente",
+        "Proyector o pantalla en todos los salones",
+        "Proyector o pantalla en al menos un salón",
+        "Sala de cómputo",
+        "Acceso a internet en todos los salones",
+        "Acceso a internet en un salón",
+        "Acceso a internet en la sala de cómputo",
+        "Ninguna de las anteriores"
+      ],
+      "routes": []
+    },
+    {
+      "id": "soc_1421433623",
+      "sectionId": "infraestructura",
+      "label": "Cuantos computadores tiene la institución?",
+      "type": "number",
+      "required": true,
+      "options": [],
+      "routes": [],
+      "numeric": {
+        "rule": "gte",
+        "a": 0,
+        "whole": true
+      }
+    },
+    {
+      "id": "soc_829626452",
+      "sectionId": "infraestructura",
+      "label": "Cuantas TABLETs tiene la institución?",
+      "type": "number",
+      "required": true,
+      "options": [],
+      "routes": [],
+      "numeric": {
+        "rule": "gte",
+        "a": 0,
+        "whole": true
+      }
+    },
+    {
+      "id": "soc_1504662116",
+      "sectionId": "infraestructura",
+      "label": "¿En qué espacios se necesita prioritariamente conexión a internet?",
+      "type": "checkbox",
+      "required": true,
+      "options": [
+        "Sala de Informática/Computo",
+        "Sala de audiovisuales / Actos / Reuniones",
+        "Sala de Idiomas",
+        "Sala de profesores",
+        "Laboratorio / Talleres",
+        "Aula de clases",
+        "Biblioteca",
+        "Administración / Secretaría / Rectoría",
+        "Lugares comunes (pasillos, patios, entrada)",
+        "Otro"
+      ],
+      "routes": []
+    },
+    {
+      "id": "soc_1504662116_otro",
+      "sectionId": "infraestructura",
+      "label": "Especifica otra opción: ¿En qué espacios se necesita prioritariamente conexión a internet? (si elegiste Otro)",
+      "type": "text",
+      "required": false,
+      "options": [],
+      "routes": []
+    },
+    {
+      "id": "soc_1617028229",
+      "sectionId": "infraestructura",
+      "label": "¿En qué lugar de la institución se instalará el servicio de FIBRAZO?",
+      "type": "radio",
+      "required": true,
+      "options": [
+        "Sala de Informática/Computo (Recomendado)",
+        "Sala de audiovisuales / Actos / Reuniones",
+        "Sala de Idiomas",
+        "Sala de profesores",
+        "Laboratorio / Talleres",
+        "Aula de clases",
+        "Biblioteca",
+        "Administración / Secretaría / Rectoría",
+        "Lugares comunes (pasillos, patios, entrada)",
+        "Otro"
+      ],
+      "routes": []
+    },
+    {
+      "id": "soc_1617028229_otro",
+      "sectionId": "infraestructura",
+      "label": "Especifica otra opción: ¿En qué lugar de la institución se instalará el servicio de FIBRAZO? (si elegiste Otro)",
+      "type": "text",
+      "required": false,
+      "options": [],
+      "routes": []
+    },
+    {
+      "id": "soc_1588036715",
+      "sectionId": "infraestructura",
+      "label": "Actualmente cuentan con algún servicio de internet?",
+      "type": "radio",
+      "required": true,
+      "options": [
+        "SI",
+        "NO"
+      ],
+      "routes": [
+        {
+          "option": "NO",
+          "target": "fotografias"
+        }
+      ]
+    },
+    {
+      "id": "soc_658669168",
+      "sectionId": "internet_anterior",
+      "label": "¿Luego de instalar FIBRAZO continuara con el servicio de internet existente?",
+      "type": "radio",
+      "required": true,
+      "options": [
+        "SI",
+        "NO"
+      ],
+      "routes": []
+    },
+    {
+      "id": "soc_2067482992",
+      "sectionId": "internet_anterior",
+      "label": "¿En que lugares cuenta con internet actualmente?",
+      "type": "checkbox",
+      "required": true,
+      "options": [
+        "Sala de Informática/Computo",
+        "Sala de audiovisuales / Actos / Reuniones",
+        "Sala de Idiomas",
+        "Sala de profesores",
+        "Laboratorio / Talleres",
+        "Aula de clases",
+        "Biblioteca",
+        "Administración / Secretaría / Rectoría",
+        "Lugares comunes (pasillos, patios, entrada)",
+        "Otro"
+      ],
+      "routes": []
+    },
+    {
+      "id": "soc_2067482992_otro",
+      "sectionId": "internet_anterior",
+      "label": "Especifica otra opción: ¿En que lugares cuenta con internet actualmente? (si elegiste Otro)",
+      "type": "text",
+      "required": false,
+      "options": [],
+      "routes": []
+    },
+    {
+      "id": "soc_445182421",
+      "sectionId": "internet_anterior",
+      "label": "¿Qué empresa provee actualmente el servicio de internet?",
+      "type": "radio",
+      "required": true,
+      "options": [
+        "TIGO",
+        "Claro",
+        "Movistar",
+        "No sabe",
+        "Otro"
+      ],
+      "routes": []
+    },
+    {
+      "id": "soc_445182421_otro",
+      "sectionId": "internet_anterior",
+      "label": "Especifica otra opción: ¿Qué empresa provee actualmente el servicio de internet? (si elegiste Otro)",
+      "type": "text",
+      "required": false,
+      "options": [],
+      "routes": []
+    },
+    {
+      "id": "soc_731822327",
+      "sectionId": "internet_anterior",
+      "label": "¿De cuantos megas de velocidad es el servicio actual?",
+      "type": "radio",
+      "required": true,
+      "options": [
+        "Menos de 50 Megas",
+        "Entre 51y 100 Megas",
+        "Entre 101 y 200 Megas",
+        "Entre 201 y 500 Megas",
+        "Entre 501 y 900 Megas",
+        "Otro"
+      ],
+      "routes": []
+    },
+    {
+      "id": "soc_731822327_otro",
+      "sectionId": "internet_anterior",
+      "label": "Especifica otra opción: ¿De cuantos megas de velocidad es el servicio actual? (si elegiste Otro)",
+      "type": "text",
+      "required": false,
+      "options": [],
+      "routes": []
+    },
+    {
+      "id": "soc_551673741",
+      "sectionId": "internet_anterior",
+      "label": "¿Qué opinan sobre el funcionamiento del servicio actual?",
+      "type": "radio",
+      "required": true,
+      "options": [
+        "Malo",
+        "Regular",
+        "Bueno"
+      ],
+      "routes": []
+    },
+    {
+      "id": "soc_2113362171",
+      "sectionId": "internet_anterior",
+      "label": "¿Cuánto se paga por el servicio actual?",
+      "type": "radio",
+      "required": true,
+      "options": [
+        "Entre $0 y $50.000",
+        "Entre $51.000 y $100.000",
+        "Entre $101.000 y $150.000",
+        "Entre $151.000 y $200.000",
+        "Entre $201.000 y $300.000",
+        "No sabe",
+        "Otro"
+      ],
+      "routes": []
+    },
+    {
+      "id": "soc_2113362171_otro",
+      "sectionId": "internet_anterior",
+      "label": "Especifica otra opción: ¿Cuánto se paga por el servicio actual? (si elegiste Otro)",
+      "type": "text",
+      "required": false,
+      "options": [],
+      "routes": []
+    },
+    {
+      "id": "soc_1572001748",
+      "sectionId": "internet_anterior",
+      "label": "¿Quién paga por el servicio de internet?",
+      "type": "radio",
+      "required": true,
+      "options": [
+        "la escuela de su presupuesto",
+        "Secretaria de Educación",
+        "Alcaldia de la ciudad",
+        "Administracion Privada",
+        "Otro"
+      ],
+      "routes": []
+    },
+    {
+      "id": "soc_1572001748_otro",
+      "sectionId": "internet_anterior",
+      "label": "Especifica otra opción: ¿Quién paga por el servicio de internet? (si elegiste Otro)",
+      "type": "text",
+      "required": false,
+      "options": [],
+      "routes": []
+    },
+    {
+      "id": "soc_1204796375",
+      "sectionId": "internet_anterior",
+      "label": "📝Si lo considera necesario agregar una nota o comentario general sobre la socialización de la institucion educativa.",
+      "type": "textarea",
+      "required": false,
+      "options": [],
+      "routes": []
+    },
+    {
+      "id": "soc_1889260179",
+      "sectionId": "fotografias",
+      "label": "Foto de la fachada de la institución",
+      "type": "image",
+      "required": true,
+      "options": [],
+      "routes": []
+    },
+    {
+      "id": "soc_874347778",
+      "sectionId": "fotografias",
+      "label": "Imagen adicional de la fachada (opcional)",
+      "type": "image",
+      "required": false,
+      "options": [],
+      "routes": []
+    },
+    {
+      "id": "soc_399955700",
+      "sectionId": "fotografias",
+      "label": "Foto de la sala de informatica/computo.",
+      "type": "image",
+      "required": false,
+      "options": [],
+      "routes": []
+    },
+    {
+      "id": "soc_219756265",
+      "sectionId": "fotografias",
+      "label": "Foto del lugar donde o estará instalado quipo de red (Modem - ONU).",
+      "type": "image",
+      "required": false,
+      "options": [],
+      "routes": []
+    },
+    {
+      "id": "soc_801180412",
+      "sectionId": "fotografias",
+      "label": "Imagen adicional del lugar de instalación (opcional)",
+      "type": "image",
+      "required": false,
+      "options": [],
+      "routes": []
+    },
+    {
+      "id": "soc_1987775204",
+      "sectionId": "fotografias",
+      "label": "Imagen adicional (opcional)",
+      "type": "image",
+      "required": false,
+      "options": [],
+      "routes": []
+    },
+    {
+      "id": "qa_info_final",
+      "sectionId": "informacion_final",
+      "label": "¿Confirmas que comunicaste las condiciones del programa gratuito a la institución?",
+      "type": "radio",
+      "required": true,
+      "options": [
+        "Sí",
+        "No"
+      ],
+      "routes": []
+    }
+  ]
+}
